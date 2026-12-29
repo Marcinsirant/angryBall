@@ -7,7 +7,7 @@ Policy dates below were checked against Google's help pages in December 2026; re
 
 | Item | Value |
 | --- | --- |
-| Unity | Unity 6.3 LTS (6000.3.x) with **Android Build Support** (including **OpenJDK** and **Android SDK & NDK Tools**). Unity 2019.4 cannot target API 35/36. |
+| Unity | Unity 6000.7.1f1 with **Android Build Support** (including **OpenJDK** and **Android SDK & NDK Tools**). Unity 2019.4 cannot target API 35/36. |
 | Scripting backend | IL2CPP |
 | Architectures | ARM64 (Google Play requires 64-bit) |
 | Min / target API | 25 / **36** (Android 16). New apps and updates must target API 36 from 31 Aug 2026 (extension to 1 Nov 2026 can be requested). |
@@ -19,7 +19,7 @@ Policy dates below were checked against Google's help pages in December 2026; re
 Command line:
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\<6000.3.x>\Editor\Unity.exe" -batchmode -quit -nographics `
+& "C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe" -batchmode -quit -nographics `
   -projectPath . -executeMethod AngryBall.Editor.AndroidBuild.BuildAab -logFile build.log
 ```
 
@@ -91,7 +91,7 @@ Applies to **personal** developer accounts created after 13 Nov 2023 (organisati
 - [ ] Android vitals pre-launch report in Play Console shows no crashes.
 - [ ] Compressed download size: base module limit is 200 MB (Unity's validation threshold is set to 150 MB in Player Settings); keep ASTC texture compression.
 - [ ] Upload symbols (`androidCreateSymbols` is enabled) so crashes are readable.
-- [ ] 16 KB page-size support: Unity 6.3 builds are compatible; confirm with Play Console's warning panel (apps targeting API 35+ must support 16 KB devices from Nov 2025).
+- [ ] 16 KB page-size support: Unity 6000.7 builds are compatible; confirm with Play Console's warning panel (apps targeting API 35+ must support 16 KB devices from Nov 2025).
 
 ## 8. After release
 

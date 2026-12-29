@@ -34,7 +34,7 @@ public class AutoCapture : MonoBehaviour
 
     IEnumerator Start()
     {
-        yield return Wait(2f);
+        yield return Wait(3f);
         Shot("01-menu");
         var menu = FindFirstObjectByType<MenuPanelController>(FindObjectsInactive.Include);
         if (menu) menu.StartGame();
@@ -45,6 +45,11 @@ public class AutoCapture : MonoBehaviour
         Shot("03-gameplay-later");
         yield return Wait(8f);
         Shot("04-gameplay-end");
+        yield return Wait(0.3f);
+        GameUI.OpenSettings();
+        yield return Wait(0.3f);
+        Shot("05-settings");
+        yield return Wait(0.3f);
         Application.Quit();
     }
 
