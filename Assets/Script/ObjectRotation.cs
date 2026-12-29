@@ -49,7 +49,9 @@ public class ObjectRotation : MonoBehaviour
         {
             Manager.manager.updateLevel();
             Manager.manager.ballHitPlatformAudioSource.Play();
-            Debug.Log("inst");
+            Juice.Burst(otherObject.GetContact(0).point, new Color(1f, .75f, .25f));
+            if (FollowCamera.Instance) FollowCamera.Instance.Shake(0.25f, 0.2f);
+            GameSettings.Vibrate();
             rotationActive = true;
             GameObject whichPlatform = Manager.manager.customPlatforms[Random.Range(0, Manager.manager.customPlatforms.Count)];
             Vector3 whichPlatformSizeV3d = whichPlatform.GetComponent<Renderer>().bounds.size;
