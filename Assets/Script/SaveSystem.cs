@@ -1,38 +1,47 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using UnityEngine;
 
-public class SaveSystem 
+public class SaveSystem
 {
-    public static void SaveDataPlayer(int[] saveStats, string[] saveStatsDate,int coin,List<int> ballsBought, int nomberOfCurrentBall)
+    static string JsonPath => Path.Combine(Application.persistentDataPath, "player.json");
+    static string LegacyPath => Path.Combine(Application.persistentDataPath, "player.properties");
+
+    public static void SaveDataPlayer(int[] saveStats, string[] saveStatsDate, int coin, List<int> ballsBought, int nomberOfCurrentBall)
     {
-        BinaryFormatter formatter = new BinaryFormatter();
-        string path = Application.persistentDataPath + "/player.properties";
-        FileStream stream = new FileStream(path, FileMode.Create);
-        
-        SaveStats data = new SaveStats(saveStats,saveStatsDate,coin,ballsBought,nomberOfCurrentBall);
-        formatter.Serialize(stream, data);
-        
-        stream.Close();
+        var data = new SaveStats(saveStats, saveStatsDate, coin, ballsBought, nomberOfCurrentBall);
+        try
+        {
+            File.WriteAllText(JsonPath, JsonUtility.ToJson(data));
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Could not save player data: " + e.Message);
+        }
     }
 
     public static SaveStats LoadDataPlayer()
     {
-        string path = Application.persistentDataPath + "/player.properties";
-        if (File.Exists(path))
+        try
         {
-            BinaryFormatter formatter = new BinaryFormatter();
-            FileStream stream= new FileStream(path, FileMode.Open);
+            if (File.Exists(JsonPath))
+                return JsonUtility.FromJson<SaveStats>(File.ReadAllText(JsonPath));
 
-            SaveStats data = formatter.Deserialize(stream) as SaveStats;
-            stream.Close();
-            return data;
+            // Progress saved by older versions used BinaryFormatter; read it once, the next save writes JSON.
+            if (File.Exists(LegacyPath))
+            {
+#pragma warning disable SYSLIB0011
+                using (var stream = new FileStream(LegacyPath, FileMode.Open))
+                    return new BinaryFormatter().Deserialize(stream) as SaveStats;
+#pragma warning restore SYSLIB0011
+            }
         }
-        else
+        catch (Exception e)
         {
-            Debug.Log("null data");
-            return null;
+            Debug.LogWarning("Could not load player data: " + e.Message);
         }
+        return null;
     }
 }
