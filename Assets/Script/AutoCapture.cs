@@ -1,0 +1,67 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+// Developer tool: run the player with "-capture <folder>" to save a screenshot sequence of a scripted session.
+// Optional "-capturefps <n>" records every frame at n fps for video. Not active in normal play.
+public class AutoCapture : MonoBehaviour
+{
+    public static bool BotActive;
+    public static Vector2 BotAxes;
+
+    string folder;
+    int frame;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        string[] args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] != "-capture") continue;
+            var go = new GameObject("AutoCapture");
+            DontDestroyOnLoad(go);
+            var c = go.AddComponent<AutoCapture>();
+            c.folder = args[i + 1];
+            Directory.CreateDirectory(c.folder);
+            for (int j = 0; j < args.Length - 1; j++)
+                if (args[j] == "-capturefps") { Time.captureFramerate = int.Parse(args[j + 1]); c.video = true; }
+            return;
+        }
+    }
+
+    bool video;
+
+    IEnumerator Start()
+    {
+        yield return Wait(2f);
+        Shot("01-menu");
+        var menu = FindFirstObjectByType<MenuPanelController>(FindObjectsInactive.Include);
+        if (menu) menu.StartGame();
+        BotActive = true;
+        yield return Wait(1.5f);
+        Shot("02-gameplay");
+        yield return Wait(12f);
+        Shot("03-gameplay-later");
+        yield return Wait(8f);
+        Shot("04-gameplay-end");
+        Application.Quit();
+    }
+
+    IEnumerator Wait(float seconds)
+    {
+        float t = 0;
+        while (t < seconds)
+        {
+            if (video) Shot("v", true);
+            t += video ? 1f / Time.captureFramerate : Time.unscaledDeltaTime;
+            yield return null;
+        }
+    }
+
+    public void Shot(string name, bool numbered = false)
+    {
+        string file = numbered ? $"frame_{frame++:D5}.png" : name + ".png";
+        ScreenCapture.CaptureScreenshot(Path.Combine(folder, file));
+    }
+}

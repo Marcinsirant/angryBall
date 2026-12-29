@@ -19,7 +19,6 @@ namespace AngryBall.Editor
 {
     public static class AndroidBuild
     {
-        const string OutputPath = "Builds/Android/AngryBall.aab";
 
         [MenuItem("Tools/AngryBall/Android/Apply Release Settings")]
         public static void ApplyReleaseSettings()
@@ -31,7 +30,7 @@ namespace AngryBall.Editor
             PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.Medium);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             // Google Play requires API 36 for new apps and updates from 31 Aug 2026.
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
 
@@ -62,18 +61,38 @@ namespace AngryBall.Editor
         public static void BuildAab()
         {
             ApplyReleaseSettings();
+            EditorUserBuildSettings.buildAppBundle = true;
+            Build("Builds/Android/AngryBall.aab", BuildTarget.Android, BuildOptions.None);
+        }
 
+        // Sideloadable APK for testing on a phone. Uses the Unity debug keystore unless env signing is set.
+        [MenuItem("Tools/AngryBall/Android/Build Test APK")]
+        public static void BuildApk()
+        {
+            ApplyReleaseSettings();
+            EditorUserBuildSettings.buildAppBundle = false;
+            Build("Builds/Android/AngryBall-test.apk", BuildTarget.Android, BuildOptions.None);
+        }
+
+        [MenuItem("Tools/AngryBall/Windows/Build Standalone")]
+        public static void BuildWindows()
+        {
+            Build("Builds/Windows/AngryBall.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        }
+
+        static void Build(string output, BuildTarget target, BuildOptions options)
+        {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0)
                 throw new InvalidOperationException("No enabled scenes in Build Settings.");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = OutputPath,
-                target = BuildTarget.Android,
-                options = BuildOptions.None,
+                locationPathName = output,
+                target = target,
+                options = options,
             });
 
             if (report.summary.result != BuildResult.Succeeded)
@@ -82,9 +101,8 @@ namespace AngryBall.Editor
                 if (Application.isBatchMode) EditorApplication.Exit(1);
                 return;
             }
-            Debug.Log($"AngryBall: built {OutputPath} ({report.summary.totalSize / (1024 * 1024)} MB).");
+            Debug.Log($"AngryBall: built {output} ({report.summary.totalSize / (1024 * 1024)} MB).");
         }
-
         static void ApplySigning()
         {
             string path = Environment.GetEnvironmentVariable("ANGRYBALL_KEYSTORE_PATH");

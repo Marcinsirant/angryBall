@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -82,6 +82,17 @@ public class ObjectRotation : MonoBehaviour
         }
     }
     
+    // Scripted input used only by AutoCapture to demo the game.
+    void BotTilt()
+    {
+        Vector3 dir = arrow.transform.forward;
+        dir.y = 0;
+        dir.Normalize();
+        float tilt = Vector3.Angle(transform.up, Vector3.up);
+        float k = tilt < 14f ? 1f : -0.6f;
+        transform.Rotate(Vector3.back, dir.x * k * 0.5f, Space.World);
+        transform.Rotate(Vector3.right, dir.z * k * 0.5f, Space.World);
+    }
     void Update()
     {
         if (platformLevel+2 == Manager.manager.getLevel())
@@ -91,7 +102,8 @@ public class ObjectRotation : MonoBehaviour
         
         if (rotationActive)
         {
-            if (Manager.manager.joystickActivated)
+            if (AutoCapture.BotActive) BotTilt();
+            else if (Manager.manager.joystickActivated)
             {
                 transform.Rotate(Vector3.back, Manager.manager.joysticktLeft.GetComponent<Joystick>().Horizontal);
                 transform.Rotate(Vector3.right, Manager.manager.joystickRight.GetComponent<Joystick>().Vertical);

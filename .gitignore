@@ -68,3 +68,9 @@ marcin123/
 keystore.properties
 android-signing.env
 
+
+# Unity local output
+Builds/
+Logs/
+UserSettings/
+.vscode/

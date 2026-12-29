@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -22,7 +21,6 @@ public class PlayerObject : MonoBehaviour
         prefabInstance.transform.localPosition=new Vector3(0,5,0);
         prefabInstance.tag = "Player";
 
-        GameObject.Find("ThirdPersonCamera").GetComponent<CinemachineFreeLook>().Follow = prefabInstance.transform;
-        GameObject.Find("ThirdPersonCamera").GetComponent<CinemachineFreeLook>().LookAt = prefabInstance.transform;
+        if (FollowCamera.Instance != null) FollowCamera.Instance.target = prefabInstance.transform;
     }
 }
