@@ -254,8 +254,23 @@ public class GameUI : MonoBehaviour
         result.SetActive(false);
     }
 
+    // The legacy Back button sits behind the result and settings cards, so it is hidden while they are open.
+    static void LegacyBack(bool show)
+    {
+        if (!show)
+        {
+            foreach (var r in Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
+                if ((r.name == "Back" || r.name == "Back (1)") && r.gameObject.activeSelf && !hiddenBack.Contains(r.gameObject)) { hiddenBack.Add(r.gameObject); r.gameObject.SetActive(false); }
+            return;
+        }
+        foreach (var g in hiddenBack) if (g) g.SetActive(true);
+        hiddenBack.Clear();
+    }
+    static readonly System.Collections.Generic.List<GameObject> hiddenBack = new System.Collections.Generic.List<GameObject>();
+
     void HideResult()
     {
+        LegacyBack(true);
         if (resultRoutine != null) StopCoroutine(resultRoutine);
         resultRoutine = null;
         if (result) result.SetActive(false);
@@ -267,6 +282,7 @@ public class GameUI : MonoBehaviour
         resultLevel.text = $"Level {level}";
         resultBest.text = record ? "A new personal record" : $"Best level {GameSettings.BestLevel}";
         foreach (var s in resultStars) { s.color = UIKit.EmptyStar; s.rectTransform.localScale = Vector3.one; }
+        LegacyBack(false);
         result.SetActive(true);
         for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / .3f)
         {
@@ -328,6 +344,7 @@ public class GameUI : MonoBehaviour
         if (open == paused) return;
         paused = open;
         if (panel) panel.SetActive(open);
+        LegacyBack(!open && !(result && result.activeSelf));
         if (open) { prevScale = Time.timeScale; Time.timeScale = 0; }
         else { Time.timeScale = prevScale; PlayerPrefs.Save(); }
     }
@@ -346,6 +363,7 @@ public class GameUI : MonoBehaviour
     void Update()
     {
         Juice.ReleaseIdleEmitter();
+        if ((paused || result.activeSelf) && Time.frameCount % 4 == 0) LegacyBack(false);
         bool showHud = !UIKit.MenuVisible() && (Time.timeScale > 0f || paused || result.activeSelf);
         if (hud.blocksRaycasts != showHud)
         {

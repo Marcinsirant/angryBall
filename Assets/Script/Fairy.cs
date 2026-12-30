@@ -36,7 +36,7 @@ public static class Fairy
 public class PlatformFairy : MonoBehaviour
 {
     static readonly Color[] Earth = { new Color32(0xB9, 0x7C, 0x55, 255), new Color32(0x9C, 0x62, 0x47, 255), new Color32(0x7C, 0x4D, 0x3E, 255) };
-    static readonly Color Pink = new Color32(0xFF, 0x5F, 0xA2, 255), Coral = new Color32(0xFF, 0x6B, 0x5E, 255), Cyan = new Color32(0x3D, 0xE0, 0xFF, 255);
+    static readonly Color Pink = new Color32(0xF2, 0x5C, 0x54, 255), Coral = new Color32(0xFF, 0x9F, 0x1C, 255), Cyan = new Color32(0x6C, 0xC2, 0x4A, 255);
 
     void Start()
     {
