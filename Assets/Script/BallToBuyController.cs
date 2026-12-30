@@ -39,8 +39,10 @@ public class BallToBuyController : MonoBehaviour
         }
        
         buyButton.onClick.AddListener(clickBuyButton);
+        if (!buyButton.GetComponent<PressScale>()) buyButton.gameObject.AddComponent<PressScale>();
         
-        textWeight.SetText("SPEED: "+(100-100*ball.GetComponent<Rigidbody>().drag));
+        if (ball.TryGetComponent<Rigidbody>(out var body))
+            textWeight.SetText("SPEED: "+(100-100*body.linearDamping));
         ball.transform.localScale = new Vector3(100,100,100);
     }
 
@@ -49,12 +51,10 @@ public class BallToBuyController : MonoBehaviour
         if (textBuyButton.text.Contains("BUY"))
         {
             
+            if (Manager.manager.coin < price) return;
             Manager.manager.ballBought.Add(numberOfList);
-            if (!(Manager.manager.coin-price<0))
-            {
-               Manager.manager.coin -= price;
-               textBuyButton.SetText("SET"); 
-            }
+            Manager.manager.coin -= price;
+            textBuyButton.SetText("SET");
             Manager.manager.setCoinTextInStore();
             
         }else if (textBuyButton.text.Contains("SET"))
@@ -76,6 +76,7 @@ public class BallToBuyController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        ball.transform.Rotate(0.5f,0.7f,0.1f,Space.Self);
+        float step = 60f * Time.unscaledDeltaTime;
+        ball.transform.Rotate(0.5f * step,0.7f * step,0.1f * step,Space.Self);
     }
 }

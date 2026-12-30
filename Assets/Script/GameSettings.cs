@@ -20,7 +20,8 @@ public static class GameSettings
     static void Init()
     {
         Load();
-        SceneManager.sceneLoaded += (s, m) => ApplyAudio();
+        SceneManager.sceneLoaded -= CacheAudio;
+        SceneManager.sceneLoaded += CacheAudio;
     }
 
     public static void Load()
@@ -41,13 +42,20 @@ public static class GameSettings
     public static void SetLargeText(bool v) { LargeText = v; PlayerPrefs.SetInt("largeText", v ? 1 : 0); }
 
     // Looping sources count as music, everything else as sound effects.
+    static void CacheAudio(Scene scene, LoadSceneMode mode)
+    {
+        var sources = Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include);
+        var previous = new Dictionary<AudioSource, float>(baseVolumes);
+        baseVolumes.Clear();
+        foreach (var src in sources)
+            baseVolumes[src] = previous.TryGetValue(src, out float volume) ? volume : src.volume;
+        ApplyAudio();
+    }
+
     public static void ApplyAudio()
     {
-        foreach (var src in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
-        {
-            if (!baseVolumes.ContainsKey(src)) baseVolumes[src] = src.volume;
-            src.volume = baseVolumes[src] * (src.loop ? MusicVolume : SfxVolume);
-        }
+        foreach (var entry in baseVolumes)
+            if (entry.Key) entry.Key.volume = entry.Value * (entry.Key.loop ? MusicVolume : SfxVolume);
     }
 
     public static void Vibrate()

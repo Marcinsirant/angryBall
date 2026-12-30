@@ -34,25 +34,24 @@ public class ObjectRotation : MonoBehaviour
         rotationActive = false;
         newPlatformCreated = false;
         setplatformPosition = (PositionPlatform) Random.Range(0,3);//(PositionPlatform) Random.Range(0,3);
-        arrow = gameObject.transform.Find("Arrow").gameObject;
-        arrow.transform.localRotation = Quaternion.Euler(0,90*(int)setplatformPosition,0);
+        var direction = transform.Find("Arrow");
+        if (direction) direction.localRotation = Quaternion.Euler(0,90*(int)setplatformPosition,0);
+        arrow = direction ? direction.gameObject : null;
 
     }
 
 
     private void OnCollisionEnter(Collision otherObject)
     {
-        if (otherObject.gameObject.tag == "Player")
-            rotationActive = true;
-        
-        if (otherObject.gameObject.tag == "Player" && !newPlatformCreated)
+        if (!otherObject.gameObject.CompareTag("Player")) return;
+        rotationActive = true;
+        if (!newPlatformCreated)
         {
             Manager.manager.updateLevel();
             Manager.manager.ballHitPlatformAudioSource.Play();
             Juice.Burst(otherObject.GetContact(0).point, new Color(1f, .75f, .25f));
             if (FollowCamera.Instance) FollowCamera.Instance.Shake(0.25f, 0.2f);
             GameSettings.Vibrate();
-            rotationActive = true;
             GameObject whichPlatform = Manager.manager.customPlatforms[Random.Range(0, Manager.manager.customPlatforms.Count)];
             Vector3 whichPlatformSizeV3d = whichPlatform.GetComponent<Renderer>().bounds.size;
             switch (setplatformPosition)
@@ -79,7 +78,7 @@ public class ObjectRotation : MonoBehaviour
                     gameObject.transform.position.z + whichPlatformSizeV3d.z), new Quaternion());
             newPlatformCreated = true;
             
-            respawnColider.transform.localPosition = new Vector3(0, this.transform.position.y - 50, 0);
+            if (respawnColider) respawnColider.transform.localPosition = new Vector3(0, this.transform.position.y - 50, 0);
             
         }
     }
@@ -102,13 +101,14 @@ public class ObjectRotation : MonoBehaviour
             Destroy(gameObject);
         }
         
-        if (rotationActive)
+        if (rotationActive && Time.timeScale > 0f)
         {
-            if (AutoCapture.BotActive) BotTilt();
+            if (AutoCapture.BotActive && arrow) BotTilt();
             else if (Manager.manager.joystickActivated)
             {
-                transform.Rotate(Vector3.back, Manager.manager.joysticktLeft.GetComponent<Joystick>().Horizontal);
-                transform.Rotate(Vector3.right, Manager.manager.joystickRight.GetComponent<Joystick>().Vertical);
+                var manager = Manager.manager;
+                if (manager.LeftStick) transform.Rotate(Vector3.back, manager.LeftStick.Horizontal);
+                if (manager.RightStick) transform.Rotate(Vector3.right, manager.RightStick.Vertical);
             }
             else
             {

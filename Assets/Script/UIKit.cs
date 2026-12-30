@@ -1,0 +1,333 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+// Shared look for every UI screen: rounded flat-shaded sprites, one palette, press/pop animations.
+// All art is generated in code; the only imported asset is the Lilita One font (SIL OFL).
+public static class UIKit
+{
+    public static readonly Color Ink = new Color32(0x1E, 0x1B, 0x4B, 255);
+    public static readonly Color Gold = new Color32(0xFF, 0xC8, 0x3D, 255);
+    public static readonly Color Green = new Color32(0x2F, 0xCB, 0x6E, 255);
+    public static readonly Color Coral = new Color32(0xF2, 0x5C, 0x54, 255);
+    public static readonly Color Blue = new Color32(0x3A, 0x86, 0xFF, 255);
+    public static readonly Color Violet = new Color32(0x8E, 0x5C, 0xF7, 255);
+    public static readonly Color Teal = new Color32(0x14, 0xB8, 0xA6, 255);
+    public static readonly Color Amber = new Color32(0xFF, 0x9F, 0x1C, 255);
+
+    static Sprite round, circle, ball, gradient;
+    static Font font;
+
+    public static Font Font => font ? font : (font = Resources.Load<Font>("Fonts/LilitaOne-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+
+    public static Sprite Round()
+    {
+        if (round) return round;
+        const int n = 64; const float r = 22f;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = Mathf.Max(Mathf.Abs(x + .5f - n / 2f) - (n / 2f - r), 0), dy = Mathf.Max(Mathf.Abs(y + .5f - n / 2f) - (n / 2f - r), 0);
+                float a = Mathf.Clamp01(.5f - (Mathf.Sqrt(dx * dx + dy * dy) - r));
+                float shade = Mathf.Lerp(.74f, 1f, Mathf.SmoothStep(0f, .55f, y / (float)n));
+                t.SetPixel(x, y, new Color(shade, shade, shade, a));
+            }
+        t.Apply(false, true);
+        return round = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(24, 24, 24, 24));
+    }
+
+    static Sprite flat;
+    public static Sprite Flat()
+    {
+        if (flat) return flat;
+        var t = new Texture2D(1, 1, TextureFormat.RGBA32, false); t.SetPixel(0, 0, Color.white); t.Apply(false, true);
+        return flat = Sprite.Create(t, new Rect(0, 0, 1, 1), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
+    }
+
+    public static Sprite Circle()
+    {
+        if (circle) return circle;
+        const int n = 64;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + .5f, y + .5f), new Vector2(n / 2f, n / 2f)) - n / 2f + 1f;
+                t.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(.5f - d)));
+            }
+        t.Apply(false, true);
+        return circle = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
+    }
+
+    // The logo: a glossy orange ball with a grumpy face.
+    public static Sprite Ball()
+    {
+        if (ball) return ball;
+        const int n = 256;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        var lit = new Vector2(.36f * n, .66f * n);
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                var p = new Vector2(x + .5f, y + .5f);
+                float d = Vector2.Distance(p, new Vector2(n / 2f, n / 2f)) - n / 2f + 2f;
+                float a = Mathf.Clamp01(.5f - d);
+                float k = Mathf.Clamp01(Vector2.Distance(p, lit) / (n * .8f));
+                var c = Color.Lerp(new Color32(0xFF, 0xB3, 0x47, 255), new Color32(0xE2, 0x4A, 0x1B, 255), k);
+                float rim = Mathf.Clamp01(Vector2.Distance(p, new Vector2(n / 2f, n / 2f)) / (n / 2f));
+                c = Color.Lerp(c, new Color32(0x7A, 0x1E, 0x2E, 255), Mathf.Pow(rim, 6f));
+                float gloss = Mathf.Clamp01(1f - Vector2.Distance(p, new Vector2(.32f * n, .74f * n)) / (n * .1f));
+                c = Color.Lerp(c, Color.white, gloss * .8f);
+                // eyes and angry brows
+                for (int eye = 0; eye < 2; eye++)
+                {
+                    float ex = eye == 0 ? .36f : .64f;
+                    var e = new Vector2(ex * n, .5f * n);
+                    float ed = Vector2.Distance(new Vector2(p.x, p.y * 1.15f), new Vector2(e.x, e.y * 1.15f));
+                    if (ed < n * .075f) c = Color.white;
+                    if (Vector2.Distance(p, e + new Vector2((ex < .5f ? 1 : -1) * n * .015f, -n * .01f)) < n * .033f) c = new Color32(0x1E, 0x1B, 0x4B, 255);
+                    float dir = ex < .5f ? 1f : -1f;
+                    var q = p - new Vector2(ex * n, .62f * n);
+                    float along = q.x * dir, across = q.y - (-along * .55f);
+                    if (Mathf.Abs(along) < n * .1f && Mathf.Abs(across) < n * .022f) c = new Color32(0x1E, 0x1B, 0x4B, 255);
+                }
+                if (Mathf.Abs(p.x - n / 2f) < n * .1f && Mathf.Abs(p.y - .3f * n - Mathf.Abs(p.x - n / 2f) * .6f) < n * .018f) c = new Color32(0x1E, 0x1B, 0x4B, 255);
+                c.a = a;
+                t.SetPixel(x, y, c);
+            }
+        t.Apply(false, true);
+        return ball = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
+    }
+
+    static Sprite MenuGradient()
+    {
+        if (gradient) return gradient;
+        Color top = new Color32(0x2B, 0x3A, 0xA8, 255), bottom = new Color32(0xA0, 0x57, 0xE0, 255);
+        const int h = 128;
+        var t = new Texture2D(2, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        for (int y = 0; y < h; y++)
+        {
+            var c = Color.Lerp(bottom, top, y / (h - 1f));
+            t.SetPixel(0, y, c); t.SetPixel(1, y, c);
+        }
+        t.Apply(false, true);
+        return gradient = Sprite.Create(t, new Rect(0, 0, 2, h), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
+    }
+
+    internal static void Release(Sprite sprite)
+    {
+        if (!sprite) return;
+        Object.Destroy(sprite.texture);
+        Object.Destroy(sprite);
+    }
+
+    internal static void ReleaseSprites()
+    {
+        Release(round); Release(circle); Release(ball); Release(flat); Release(gradient);
+        round = circle = ball = flat = gradient = null;
+    }
+
+    public static void Round(Image img, Color c)
+    {
+        img.sprite = Round(); img.type = Image.Type.Sliced; img.color = c;
+    }
+
+    public static float EaseOutBack(float t)
+    {
+        t = Mathf.Clamp01(t) - 1f;
+        return 1f + 2.70158f * t * t * t + 1.70158f * t * t;
+    }
+
+    static Color ForLabel(string s)
+    {
+        s = s.ToUpperInvariant();
+        if (s.Contains("START") || s.Contains("RESUME") || s.Contains("CONTINUE")) return Green;
+        if (s.Contains("EXIT") || s.Contains("BACK") || s.Contains("CLOSE")) return Coral;
+        if (s.Contains("STORE") || s.Contains("RESTART")) return Amber;
+        if (s.Contains("PLAY")) return Blue;
+        if (s.Contains("OPTION")) return Violet;
+        if (s.Contains("STAT")) return Teal;
+        return Blue;
+    }
+
+    static Button startButton;
+    static bool visible;
+    static float nextCheck;
+    internal static void InvalidateMenu() => nextCheck = 0f;
+    public static bool MenuVisible()
+    {
+        if (Time.unscaledTime < nextCheck) return visible;
+        nextCheck = Time.unscaledTime + .25f;
+        return visible = startButton && startButton.isActiveAndEnabled;
+    }
+
+    // Re-skins the buttons, backgrounds and joysticks that live in the scene so they match the runtime UI.
+    public static void StyleScene()
+    {
+        startButton = null;
+        InvalidateMenu();
+        foreach (var mpc in Object.FindObjectsByType<MenuPanelController>(FindObjectsInactive.Include))
+        {
+            if (mpc.background)
+            {
+                var bg = mpc.background.GetComponent<Image>();
+                if (bg && bg.sprite != null && bg.sprite.name != "UIKitGradient")
+                {
+                    bg.sprite = MenuGradient();
+                    bg.sprite.name = "UIKitGradient";
+                    bg.type = Image.Type.Simple; bg.color = Color.white;
+                    for (int i = bg.transform.childCount - 1; i >= 0; i--)
+                        if (bg.transform.GetChild(i).GetComponent<Button>() == null && bg.transform.GetChild(i).name.StartsWith("Stripe"))
+                            Object.Destroy(bg.transform.GetChild(i).gameObject);
+                    AddLogo(bg.transform);
+                }
+            }
+            foreach (var p in mpc.pages) if (p && p.GetComponent<PopIn>() == null) p.AddComponent<PopIn>();
+            if (mpc.resumeMenu && mpc.resumeMenu.GetComponent<PopIn>() == null) mpc.resumeMenu.AddComponent<PopIn>();
+        }
+
+        foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
+        {
+            if (b.GetComponentInParent<GameUI>(true) != null) continue;
+            if (b.GetComponent<PressScale>() == null) b.gameObject.AddComponent<PressScale>();
+            var img = b.targetGraphic as Image;
+            var tmp = b.GetComponentInChildren<TMP_Text>(true);
+            if (tmp && string.Equals(tmp.text?.Trim(), "START", System.StringComparison.OrdinalIgnoreCase))
+            {
+                startButton = b;
+                if (!b.GetComponent<MenuWatcher>()) b.gameObject.AddComponent<MenuWatcher>();
+            }
+            if (img == null || tmp == null) continue;
+            if (b.transform.childCount > 4) continue;
+            Round(img, ForLabel(tmp.text));
+            tmp.color = Color.white;
+        }
+
+        foreach (var img in Object.FindObjectsByType<Image>(FindObjectsInactive.Include))
+        {
+            string path = img.name;
+            for (var t = img.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
+            if (path.Contains("Joystick")) img.color = new Color(1f, 1f, 1f, .45f);
+        }
+    }
+
+    static void AddLogo(Transform parent)
+    {
+        if (parent.Find("Logo") != null) return;
+        var go = new GameObject("Logo", typeof(RectTransform), typeof(LogoVisibility));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(.74f, .42f);
+        rt.sizeDelta = new Vector2(420, 420);
+        var ballImg = new GameObject("Ball", typeof(RectTransform), typeof(Image), typeof(Bob));
+        ballImg.transform.SetParent(rt, false);
+        var br = (RectTransform)ballImg.transform;
+        br.anchoredPosition = new Vector2(0, 40); br.sizeDelta = new Vector2(180, 180);
+        var im = ballImg.GetComponent<Image>(); im.sprite = Ball(); im.raycastTarget = false;
+        var title = new GameObject("Title", typeof(RectTransform), typeof(Text), typeof(Outline));
+        title.transform.SetParent(rt, false);
+        var tr = (RectTransform)title.transform;
+        tr.anchoredPosition = new Vector2(0, -90); tr.sizeDelta = new Vector2(420, 90);
+        var tx = title.GetComponent<Text>();
+        tx.font = Font; tx.text = "ANGRY BALL"; tx.fontSize = 64; tx.alignment = TextAnchor.MiddleCenter;
+        tx.color = Color.white; tx.raycastTarget = false; tx.resizeTextForBestFit = false;
+        var o = title.GetComponent<Outline>(); o.effectColor = Ink; o.effectDistance = new Vector2(3, -3);
+    }
+}
+
+public class MenuWatcher : MonoBehaviour
+{
+    void OnEnable() => UIKit.InvalidateMenu();
+    void OnDisable() => UIKit.InvalidateMenu();
+}
+
+public class LogoVisibility : MonoBehaviour
+{
+    CanvasGroup g;
+    void Awake() { g = gameObject.AddComponent<CanvasGroup>(); }
+    void Update()
+    {
+        float alpha = UIKit.MenuVisible() ? 1f : 0f;
+        if (g.alpha != alpha) g.alpha = alpha;
+    }
+}
+public class Bob : MonoBehaviour
+{
+    Vector2 home;
+    void Start() { home = ((RectTransform)transform).anchoredPosition; }
+    void Update()
+    {
+        var rt = (RectTransform)transform;
+        float t = Time.unscaledTime;
+        rt.anchoredPosition = home + new Vector2(0, Mathf.Sin(t * 2f) * 10f);
+        rt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.3f) * 6f);
+    }
+}
+
+public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
+{
+    Vector3 baseScale;
+    float target = 1f, cur = 1f;
+
+    Graphic graphic;
+    void Awake()
+    {
+        baseScale = transform.localScale;
+        graphic = GetComponent<Button>().targetGraphic;
+    }
+    void OnEnable() => Canvas.willRenderCanvases += SizeHitArea;
+    void OnDisable()
+    {
+        Canvas.willRenderCanvases -= SizeHitArea;
+        cur = target = 1f;
+        transform.localScale = baseScale;
+    }
+
+    void SizeHitArea()
+    {
+        Canvas.willRenderCanvases -= SizeHitArea;
+        if (!graphic || !graphic.canvas) return;
+        var rt = graphic.rectTransform;
+        var scale = rt.lossyScale;
+        float pixels = 48f * (Screen.dpi > 0f ? Screen.dpi / 160f : graphic.canvas.scaleFactor);
+        float x = Mathf.Min(0f, (rt.rect.width - pixels / Mathf.Max(.001f, Mathf.Abs(scale.x))) * .5f);
+        float y = Mathf.Min(0f, (rt.rect.height - pixels / Mathf.Max(.001f, Mathf.Abs(scale.y))) * .5f);
+        graphic.raycastPadding = new Vector4(x, y, x, y);
+    }
+    public void OnPointerDown(PointerEventData e) { target = .92f; }
+    public void OnPointerUp(PointerEventData e) { target = 1f; }
+    public void OnPointerEnter(PointerEventData e) { if (target > .99f) target = 1.05f; }
+    public void OnPointerExit(PointerEventData e) { target = 1f; }
+
+    void Update()
+    {
+        if (Mathf.Approximately(cur, target)) return;
+        cur = Mathf.MoveTowards(cur, target, Time.unscaledDeltaTime * 3f);
+        cur = Mathf.Lerp(cur, target, Time.unscaledDeltaTime * 18f);
+        transform.localScale = baseScale * cur;
+    }
+}
+
+// Pops a panel in with a small overshoot whenever it becomes visible.
+public class PopIn : MonoBehaviour
+{
+    float t;
+    Vector3 baseScale;
+    bool captured;
+
+    void OnEnable()
+    {
+        if (!captured) { baseScale = transform.localScale; captured = true; }
+        t = 0; transform.localScale = baseScale * .86f;
+    }
+
+    void Update()
+    {
+        if (t >= 1f) return;
+        t += Time.unscaledDeltaTime / .28f;
+        transform.localScale = baseScale * Mathf.LerpUnclamped(.86f, 1f, UIKit.EaseOutBack(t));
+        if (t >= 1f) transform.localScale = baseScale;
+    }
+}

@@ -1,7 +1,5 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,6 +12,12 @@ public class MenuPanelController : MonoBehaviour
     public GameObject background;
     public GameObject resumeMenu;
     public TextMeshProUGUI levelText;
+    internal static MenuPanelController PausedMenu { get; private set; }
+
+    void OnDisable()
+    {
+        if (PausedMenu == this) PausedMenu = null;
+    }
 
     public List<TextMeshProUGUI> statsGUI;
     
@@ -58,6 +62,7 @@ public class MenuPanelController : MonoBehaviour
 
     public void resumeMenuActive()
     {
+        PausedMenu = this;
         levelText.text = "LEVEL: "+Manager.manager.getLevel().ToString();
         Time.timeScale = 0;
         PagesSetActiveFalse();
@@ -71,6 +76,7 @@ public class MenuPanelController : MonoBehaviour
     
     public void resumeMenuActiveRespawn()
     {
+        PausedMenu = null;
         levelText.text = "LEVEL: "+Manager.manager.getLevel().ToString();
         Time.timeScale = 0;
         PagesSetActiveFalse();

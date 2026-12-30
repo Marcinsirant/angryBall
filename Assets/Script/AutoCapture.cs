@@ -46,12 +46,16 @@ public class AutoCapture : MonoBehaviour
         yield return Wait(8f);
         Shot("04-gameplay-end");
         yield return Wait(0.3f);
+        GameUI.ShowResult(16);
+        yield return Wait(2.2f);
+        Shot("04b-result");
         GameUI.OpenSettings();
         yield return Wait(0.3f);
         Shot("05-settings");
         yield return Wait(0.3f);
         Application.Quit();
     }
+
 
     IEnumerator Wait(float seconds)
     {

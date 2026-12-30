@@ -1,8 +1,5 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 using TMPro;
 using UnityEngine;
 
@@ -11,6 +8,9 @@ public class Manager : MonoBehaviour
     public static Manager manager ;
     public AddBallToStore AddBallToStoreController;
     private int level;
+    public static event System.Action<int> LevelChanged;
+    public Joystick LeftStick { get; private set; }
+    public Joystick RightStick { get; private set; }
     public int coin;
     public bool joystickActivated;
     public TextMeshProUGUI levelText;
@@ -65,13 +65,13 @@ public class Manager : MonoBehaviour
     {
         ballBought = new List<int>();
         ballHitPlatformAudioSource = GetComponent<AudioSource>();
-        stats = new int[4];
+        this.stats = new int[4];
         statsDate = new string[4];
         menuPanelController = GameObject.Find("MenuPanel");
         // load data
-        if ( SaveSystem.LoadDataPlayer() != null)
+        SaveStats stats = SaveSystem.LoadDataPlayer();
+        if (stats != null)
         {
-           SaveStats stats = SaveSystem.LoadDataPlayer();
            statsDate = stats.statsDate;
            this.stats = stats.stats;
            coin = stats.coin;
@@ -90,21 +90,21 @@ public class Manager : MonoBehaviour
         joystickActivated = true;
         joysticktLeft = GameObject.Find("JoystickLeft");
         joystickRight = GameObject.Find("JoystickRight");
+        LeftStick = joysticktLeft ? joysticktLeft.GetComponent<Joystick>() : null;
+        RightStick = joystickRight ? joystickRight.GetComponent<Joystick>() : null;
         menuPanelController.GetComponent<MenuPanelController>().setStats(this.stats, statsDate);
     }
 
     public void updateLevel()
     {
-        level++;
+        setLevel(level + 1);
         coin = coin+ 10 + level;
-        levelText.SetText(level.ToString());
         coinText.SetText(coin.ToString());
     }
 
     public void resetStats()
     {
-        level = 0;
-        levelText.SetText(level.ToString());
+        setLevel(0);
     }
 
     public int getLevel()
@@ -116,6 +116,7 @@ public class Manager : MonoBehaviour
     {
         this.level = level;
         levelText.SetText(level.ToString());
+        LevelChanged?.Invoke(level);
     }
 
     public void setCoinText()

@@ -20,6 +20,7 @@ public class PlayerObject : MonoBehaviour
         prefabInstance.transform.SetParent(this.transform);
         prefabInstance.transform.localPosition=new Vector3(0,5,0);
         prefabInstance.tag = "Player";
+        Juice.AttachTrail(prefabInstance);
 
         if (FollowCamera.Instance != null) FollowCamera.Instance.target = prefabInstance.transform;
     }

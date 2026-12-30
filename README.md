@@ -41,9 +41,10 @@ The same builds are in the editor under `Tools > AngryBall`. `BuildAab` signs wi
 * Saves are JSON (`player.json`); old saves are migrated.
 * Dev tool: `AngryBall.exe -capture <dir> [-capturefps n]` plays a scripted session and saves screenshots.
 
-![menu](docs/media/01-menu.png)
-![gameplay](docs/media/02-gameplay.png)
-![settings](docs/media/04-settings.png)
+![menu](docs/media/after-menu.png)
+![gameplay](docs/media/after-gameplay.png)
+![level complete](docs/media/after-result.png)
+![settings](docs/media/after-settings.png)
 
 Short clip: [docs/media/gameplay.mp4](docs/media/gameplay.mp4) (`gameplay.gif` also included).
 
@@ -56,3 +57,6 @@ Short clip: [docs/media/gameplay.mp4](docs/media/gameplay.mp4) (`gameplay.gif` a
 ## Credits
 
 Third-party assets bundled in `Assets` (Ball Pack, Joystick Pack, Kenney UI audio, Medieval Town, Soccer Ball, Eight-ball Rack, Customizable Skybox, game-icons, SigmarOne font and others) keep their original authors' licences; Kenney assets are CC0. Verify each licence before commercial release. In-game particles, stars and UI shapes are generated in code.
+## Visual overhaul
+
+Universal Render Pipeline (Mobile/PC assets), bright procedural sky, fog, soft shadows, bloom/vignette/tonemapping post-processing, Kenney Nature Kit props (CC0) on the platforms, Lilita One UI font, rounded gradient UI kit, animated level-complete screen with stars. Before: `docs/media/before-*`. All asset licences are listed in [CREDITS.md](CREDITS.md).
