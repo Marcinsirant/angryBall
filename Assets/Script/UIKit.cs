@@ -188,7 +188,16 @@ public static class UIKit
                 var sr = im.rectTransform;
                 sr.anchorMin = sr.anchorMax = sr.pivot = Vector2.one; sr.anchoredPosition = new Vector2(-14, -14);
                 Round(im, Cream); Toy(im, 2.5f);
-                foreach (var c in im.GetComponentsInChildren<Image>(true)) if (c != im) c.color = Ink;
+                foreach (var c in im.GetComponentsInChildren<Image>(true)) if (c != im && c.name != "PauseBar") c.gameObject.SetActive(false);
+                sr.sizeDelta = new Vector2(64, 64);
+                for (int i = 0; i < 2; i++)
+                {
+                    var bar = new GameObject("PauseBar", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+                    bar.SetParent(sr, false);
+                    bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(.5f, .5f);
+                    bar.sizeDelta = new Vector2(10, 28); bar.anchoredPosition = new Vector2(i == 0 ? -9 : 9, 0);
+                    var bi = bar.GetComponent<Image>(); Round(bi, Ink); bi.raycastTarget = false;
+                }
             }
         }
     }

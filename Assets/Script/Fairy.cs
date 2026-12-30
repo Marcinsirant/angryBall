@@ -52,8 +52,13 @@ public class PlatformFairy : MonoBehaviour
         Physics.SyncTransforms();
         Gimmicks(holder, b, rng);
         Island(holder, b);
-        Clouds(holder, b, rng);
+        cloudRoot = new GameObject("Clouds").transform;
+        Clouds(cloudRoot, b, rng);
     }
+
+    // Clouds live in sky space, so they are not parented to the tilting platform.
+    Transform cloudRoot;
+    void OnDestroy() { if (cloudRoot) Destroy(cloudRoot.gameObject); }
 
     void Island(Transform h, Bounds b)
     {
