@@ -60,3 +60,17 @@ crashlytics-build.properties
 
 marcin123/
 marcin123/
+
+# Signing keys and credentials must never be committed
+*.keystore
+*.jks
+*.p12
+keystore.properties
+android-signing.env
+
+
+# Unity local output
+Builds/
+Logs/
+UserSettings/
+.vscode/

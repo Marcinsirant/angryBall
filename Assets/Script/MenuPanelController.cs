@@ -1,7 +1,5 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,6 +12,12 @@ public class MenuPanelController : MonoBehaviour
     public GameObject background;
     public GameObject resumeMenu;
     public TextMeshProUGUI levelText;
+    internal static MenuPanelController PausedMenu { get; private set; }
+
+    void OnDisable()
+    {
+        if (PausedMenu == this) PausedMenu = null;
+    }
 
     public List<TextMeshProUGUI> statsGUI;
     
@@ -58,12 +62,13 @@ public class MenuPanelController : MonoBehaviour
 
     public void resumeMenuActive()
     {
+        PausedMenu = this;
         levelText.text = "LEVEL: "+Manager.manager.getLevel().ToString();
         Time.timeScale = 0;
         PagesSetActiveFalse();
         background.SetActive(true);
         resumeMenu.SetActive(true);
-        resumeMenu.GetComponent<ResumeController>().Resume.SetActive(true);
+        resumeMenu.transform.Find("Resume")?.gameObject.SetActive(true);
         backButton.SetActive(true);
         SaveSystem.SaveDataPlayer(Manager.manager.stats,Manager.manager.statsDate,Manager.manager.coin, Manager.manager.ballBought,CurrentBall.numberOfList);
         
@@ -71,12 +76,13 @@ public class MenuPanelController : MonoBehaviour
     
     public void resumeMenuActiveRespawn()
     {
+        PausedMenu = null;
         levelText.text = "LEVEL: "+Manager.manager.getLevel().ToString();
         Time.timeScale = 0;
         PagesSetActiveFalse();
         background.SetActive(true);
         resumeMenu.SetActive(true);
-        resumeMenu.GetComponent<ResumeController>().Resume.SetActive(false);
+        resumeMenu.transform.Find("Resume")?.gameObject.SetActive(false);
         backButton.SetActive(true);
     }
     
