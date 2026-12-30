@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -68,7 +68,7 @@ public class MenuPanelController : MonoBehaviour
         PagesSetActiveFalse();
         background.SetActive(true);
         resumeMenu.SetActive(true);
-        resumeMenu.GetComponent<ResumeController>().Resume.SetActive(true);
+        resumeMenu.transform.Find("Resume")?.gameObject.SetActive(true);
         backButton.SetActive(true);
         SaveSystem.SaveDataPlayer(Manager.manager.stats,Manager.manager.statsDate,Manager.manager.coin, Manager.manager.ballBought,CurrentBall.numberOfList);
         
@@ -82,7 +82,7 @@ public class MenuPanelController : MonoBehaviour
         PagesSetActiveFalse();
         background.SetActive(true);
         resumeMenu.SetActive(true);
-        resumeMenu.GetComponent<ResumeController>().Resume.SetActive(false);
+        resumeMenu.transform.Find("Resume")?.gameObject.SetActive(false);
         backButton.SetActive(true);
     }
     

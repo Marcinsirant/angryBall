@@ -46,7 +46,7 @@ public class AutoCapture : MonoBehaviour
         }
         yield return Wait(2f);
         Shot("01b-store");
-        foreach (var label in new[] { "HOW", "STATS" })
+        foreach (var label in new[] { "STATS" })
         {
             ClickLabel("BACK");
             yield return Wait(.6f);
@@ -61,6 +61,13 @@ public class AutoCapture : MonoBehaviour
         BotActive = true;
         yield return Wait(1.5f);
         Shot("02-gameplay");
+        yield return Wait(.5f);
+        foreach (var b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Exclude))
+            if (b.name == "Stop") { b.onClick.Invoke(); break; }
+        yield return Wait(1.2f);
+        Shot("02b-pause");
+        ClickLabel("RESUME");
+        yield return Wait(.5f);
         BallAbility.Request = true;
         yield return Wait(12f);
         Shot("03-gameplay-later");

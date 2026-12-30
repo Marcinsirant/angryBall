@@ -91,7 +91,7 @@ public class GameUI : MonoBehaviour
         RefreshLevel(Manager.manager ? Manager.manager.getLevel() : 0);
     }
 
-    static Sprite Star()
+    internal static Sprite Star()
     {
         if (starSprite) return starSprite;
         const int n = 96;
@@ -175,7 +175,10 @@ public class GameUI : MonoBehaviour
         b.targetGraphic = img;
         b.onClick.AddListener(act);
         img.gameObject.AddComponent<PressScale>();
-        Label("Text", img.transform, text, fontSize, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var lt = Label("Text", img.transform, text, fontSize, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        lt.color = color == UIKit.Coral ? Color.white : UIKit.Ink;
+        lt.GetComponent<Outline>().enabled = false;
+        var sh = img.gameObject.AddComponent<Shadow>(); sh.effectColor = Color.Lerp(color, UIKit.Ink, .35f); sh.effectDistance = new Vector2(0, -4);
         return b;
     }
 
@@ -263,7 +266,7 @@ public class GameUI : MonoBehaviour
         resultTitle.text = record ? "NEW BEST!" : "LEVEL COMPLETE";
         resultLevel.text = $"Level {level}";
         resultBest.text = record ? "A new personal record" : $"Best level {GameSettings.BestLevel}";
-        foreach (var s in resultStars) { s.color = new Color(.35f, .33f, .5f, .9f); s.rectTransform.localScale = Vector3.one; }
+        foreach (var s in resultStars) { s.color = UIKit.EmptyStar; s.rectTransform.localScale = Vector3.one; }
         result.SetActive(true);
         for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / .3f)
         {
@@ -333,7 +336,7 @@ public class GameUI : MonoBehaviour
     {
         int earned = GameSettings.StarsFor(level);
         for (int i = 0; i < 3; i++)
-            stars[i].color = i < earned ? UIKit.Gold : new Color(.35f, .33f, .5f, .9f);
+            stars[i].color = i < earned ? UIKit.Gold : UIKit.EmptyStar;
         if (lastEarned >= 0 && earned > lastEarned) { bannerT = 0; banner.text = "STAR EARNED!"; Juice.Pulse(stars[earned - 1].rectTransform); }
         lastEarned = earned;
         int next = earned < 3 ? GameSettings.StarThresholds[earned] : 0;

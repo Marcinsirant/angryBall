@@ -62,8 +62,8 @@ public class MenuUI : MonoBehaviour
         }
 
         var top = new Vector2(.5f, 1f);
-        var l1 = Label("Title", safe, "ANGRY", 60, top, new Vector2(0, -42), new Vector2(420, 64), UIKit.Coral, true, TextAnchor.MiddleCenter);
-        var l2 = Label("Title2", safe, "BALL", 60, top, new Vector2(0, -96), new Vector2(420, 64), UIKit.Coral, true, TextAnchor.MiddleCenter);
+        var l1 = Label("Logo1", safe, "ANGRY", 60, top, new Vector2(0, -42), new Vector2(420, 64), UIKit.Coral, true, TextAnchor.MiddleCenter);
+        var l2 = Label("Logo2", safe, "BALL", 60, top, new Vector2(0, -96), new Vector2(420, 64), UIKit.Coral, true, TextAnchor.MiddleCenter);
         l1.font = l2.font = UIKit.LogoFont;
         Label("Tag", safe, "TILT \u00B7 ROLL \u00B7 DROP", 14, top, new Vector2(0, -136), new Vector2(380, 22), UIKit.Ink, false, TextAnchor.MiddleCenter);
 
@@ -72,7 +72,6 @@ public class MenuUI : MonoBehaviour
         MakeButton("Shop", safe, "Shop", UIKit.Amber, top, new Vector2(-136, -246), new Vector2(124, 40), 18, "STORE");
         MakeButton("Runs", safe, "Best runs", UIKit.Green, top, new Vector2(0, -246), new Vector2(124, 40), 18, "STATS");
         MakeButton("Settings", safe, "Settings", UIKit.Amber, top, new Vector2(136, -246), new Vector2(124, 40), 18, null, () => GameUI.OpenSettings());
-        MakeButton("How", safe, "How to play", UIKit.Green, new Vector2(0f, 0f), new Vector2(72, 24), new Vector2(118, 32), 14, "HOW");
         if (Application.platform != RuntimePlatform.Android && Application.platform != RuntimePlatform.IPhonePlayer)
             MakeButton("Quit", safe, "Quit", UIKit.Coral, new Vector2(1f, 0f), new Vector2(-60, 24), new Vector2(90, 32), 14, "EXIT");
 
@@ -84,6 +83,8 @@ public class MenuUI : MonoBehaviour
 
         home.SetActive(false);
     }
+
+    float nextSweep;
 
     void BindOld()
     {
@@ -102,7 +103,7 @@ public class MenuUI : MonoBehaviour
             var t = b.GetComponentInChildren<TMP_Text>(true);
             if (!t) continue;
             string s = t.text.ToUpperInvariant();
-            foreach (var key in new[] { "START", "STORE", "STATS", "HOW", "EXIT" })
+            foreach (var key in new[] { "START", "STORE", "STATS", "EXIT" })
                 if (s.Contains(key)) map[key] = b;
         }
         hud.Clear();
@@ -128,10 +129,8 @@ public class MenuUI : MonoBehaviour
         if (back) { back.sizeDelta = new Vector2(170, 50); back.anchoredPosition = new Vector2(0, -152); }
         var back0 = root.Find("Back") as RectTransform;
         if (back0) { back0.sizeDelta = new Vector2(170, 50); back0.anchoredPosition = new Vector2(0, -152); }
-        var ads = root.Find("Store/Ads") as RectTransform;
-        if (ads) { ads.sizeDelta = new Vector2(200, 50); ads.anchoredPosition = new Vector2(-250, -152); }
         var coin = root.Find("Store/CoinImage") as RectTransform;
-        if (coin) { coin.anchoredPosition = new Vector2(200, -152); coin.localScale = new Vector3(.7f, .7f, 1f); }
+        if (coin) { coin.anchoredPosition = new Vector2(200, -152); coin.localScale = Vector3.one; coin.sizeDelta = new Vector2(40, 40); }
 
         // Legacy text sat on a dark background; on the cream toy-box pages it needs the ink colour and a size that fits.
         foreach (var t in root.GetComponentsInChildren<TMPro.TMP_Text>(true))
@@ -143,12 +142,42 @@ public class MenuUI : MonoBehaviour
             t.enableAutoSizing = true; t.fontSizeMax = Mathf.Min(t.fontSize, 40); t.fontSizeMin = 8;
         }
         var grid = root.Find("Stats/Grid") as RectTransform;
-        if (grid) grid.localScale = Vector3.one * .62f;
+        if (grid)
+        {
+            grid.localScale = Vector3.one * .62f;
+            var glg = grid.GetComponent<GridLayoutGroup>();
+            if (glg) { glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount; glg.constraintCount = 1; glg.cellSize = new Vector2(700, 64); glg.spacing = Vector2.zero; glg.childAlignment = TextAnchor.UpperCenter; }
+        }
+        var stats = root.Find("Stats");
+        if (stats && !stats.Find("Card"))
+        {
+            var card = Rt("Card", stats, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, 12), new Vector2(580, 290));
+            var ci = card.gameObject.AddComponent<Image>(); UIKit.Round(ci, UIKit.Cream); UIKit.Toy(ci, 3f); ci.raycastTarget = false;
+            card.SetAsFirstSibling();
+        }
+
+        var pause = root.Find("Resume");
+        if (pause)
+        {
+            string[] names = { "Level", "Resume", "Restart" };
+            float[] ys = { 84, 18, -44 };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var r = pause.Find(names[i]) as RectTransform;
+                if (!r) continue;
+                r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
+                r.anchoredPosition = new Vector2(0, ys[i]); r.sizeDelta = new Vector2(240, 48); r.localScale = Vector3.one;
+                foreach (Transform c in r) if (c.GetComponent<Image>() && c.GetComponent<TMPro.TMP_Text>() == null) c.gameObject.SetActive(false);
+                var im = r.GetComponent<Image>();
+                if (names[i] == "Level") { UIKit.Round(im, UIKit.Cream); UIKit.Toy(im, 3f); }
+            }
+        }
     }
 
     void Update()
     {
         BindOld();
+        if (Time.unscaledTime > nextSweep) { nextSweep = Time.unscaledTime + 1f; UIKit.SweepStyle(); }
         bool vis = start && start.isActiveAndEnabled && start.gameObject.activeInHierarchy;
         if (vis != shown)
         {

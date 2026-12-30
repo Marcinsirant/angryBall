@@ -137,6 +137,62 @@ public static class UIKit
         round = circle = ball = flat = gradient = null;
     }
 
+    public static readonly Color EmptyStar = new Color(.85f, .76f, .6f, 1f);
+
+    // Keeps one typeface (Rubik) on every screen and re-skins the legacy HUD icons; the logo keeps Lilita One.
+    internal static void SweepStyle()
+    {
+        foreach (var t in Object.FindObjectsByType<Text>(FindObjectsInactive.Include))
+            if (!t.name.StartsWith("Logo") && t.font != Font) t.font = Font;
+        foreach (var t in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
+        {
+            if (t.characterSpacing != 0f) t.characterSpacing = 0f;
+            if (t.font == TmpFont) continue;
+            t.font = TmpFont;
+            if (t.GetComponentInParent<MenuPanelController>(true) == null && t.GetComponentInParent<GameUI>(true) == null)
+            {
+                t.color = Color.white; t.outlineWidth = .28f; t.outlineColor = (Color32)Ink; t.fontStyle = FontStyles.Bold;
+            }
+        }
+        foreach (var im in Object.FindObjectsByType<Image>(FindObjectsInactive.Include))
+        {
+            if (im.GetComponentInParent<GameUI>(true) != null || im.GetComponentInParent<MenuUI>(true) != null) continue;
+            bool hud = im.transform.parent && im.transform.parent.name == "HudSafeArea";
+            if (im.name.StartsWith("CoinImage") && im.sprite != GameUI.Star())
+            {
+                im.sprite = GameUI.Star(); im.color = Gold; Toy(im, 2f);
+                if (hud)
+                {
+                    var chip = new GameObject("CoinChip", typeof(RectTransform), typeof(Image));
+                    chip.transform.SetParent(im.transform.parent, false);
+                    chip.transform.SetSiblingIndex(im.transform.GetSiblingIndex());
+                    var cr = (RectTransform)chip.transform;
+                    cr.anchorMin = cr.anchorMax = cr.pivot = Vector2.one; cr.anchoredPosition = new Vector2(-70, -14); cr.sizeDelta = new Vector2(150, 36);
+                    var chipImg = chip.GetComponent<Image>(); Round(chipImg, Cream); Toy(chipImg, 2.5f); chipImg.raycastTarget = false;
+                    var r = im.rectTransform;
+                    r.anchorMin = r.anchorMax = r.pivot = Vector2.one; r.anchoredPosition = new Vector2(-76, -14); r.sizeDelta = new Vector2(36, 36); r.localScale = Vector3.one;
+                }
+                var tx = im.GetComponentInChildren<TMP_Text>(true);
+                if (tx)
+                {
+                    var tr = tx.rectTransform;
+                    tr.anchorMin = tr.anchorMax = new Vector2(0f, .5f); tr.pivot = new Vector2(1f, .5f); tr.anchoredPosition = new Vector2(-6, 0); tr.sizeDelta = new Vector2(140, 36); tr.localScale = Vector3.one;
+                    tx.enableAutoSizing = false; tx.fontSize = 24; tx.color = Ink; tx.outlineWidth = 0f; tx.alignment = TextAlignmentOptions.Right; tx.textWrappingMode = TextWrappingModes.NoWrap;
+                }
+            }
+            else if (im.name.StartsWith("LevelImage") && hud) im.gameObject.SetActive(false);
+            else if (im.name == "Stop" && im.sprite != Round())
+            {
+                var sb = im.GetComponent<Button>();
+                if (sb) { var cb = sb.colors; cb.normalColor = Color.white; sb.colors = cb; }
+                var sr = im.rectTransform;
+                sr.anchorMin = sr.anchorMax = sr.pivot = Vector2.one; sr.anchoredPosition = new Vector2(-14, -14);
+                Round(im, Cream); Toy(im, 2.5f);
+                foreach (var c in im.GetComponentsInChildren<Image>(true)) if (c != im) c.color = Ink;
+            }
+        }
+    }
+
     // Thick dark outline: the toy-box look.
     public static void Toy(Graphic g, float d = 2.5f)
     {
@@ -146,7 +202,7 @@ public static class UIKit
 
     public static void Round(Image img, Color c)
     {
-        img.sprite = Round(); img.type = Image.Type.Sliced; img.color = c;
+        img.sprite = Round(); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1f; img.color = c;
     }
 
     public static float EaseOutBack(float t)
@@ -216,11 +272,13 @@ public static class UIKit
             }
             if (img == null || tmp == null) continue;
             if (b.transform.childCount > 4) continue;
-            Round(img, ForLabel(tmp.text));
+            var fill = ForLabel(tmp.text);
+            Round(img, fill);
             Toy(img);
-            tmp.color = Color.white;
+            tmp.color = fill == Coral ? Color.white : Ink;
         }
 
+        SweepStyle();
         foreach (var img in Object.FindObjectsByType<Image>(FindObjectsInactive.Include))
         {
             string path = img.name;
