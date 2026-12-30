@@ -19,6 +19,7 @@ All of these are generated in code or authored in the Unity project by this repo
 | Asset | Author | Licence | Where |
 | --- | --- | --- | --- |
 | Lilita One (font) | Juan Montoreano, via Google Fonts | SIL Open Font License 1.1 | `Assets/Resources/Fonts/` (licence text: `OFL.txt` there) |
+| Rubik Bold (UI font) | The Rubik Project Authors, via Google Fonts | SIL Open Font License 1.1 | `Assets/Resources/Fonts/Rubik-Bold.ttf` (licence text: `OFL.txt` there) |
 | Game icons (expansion) | Kenney (kenney.nl) | CC0 1.0 | `Assets/gameicons-expansion/` |
 | UI Audio sound effects | Kenney (kenney.nl) | CC0 1.0 | `Assets/kenney_uiaudio/` |
 | Sigmar One (font, used by the existing menu) | Vernon Adams, via Google Fonts | SIL Open Font License 1.1 | `Assets/TextMesh Pro/` |

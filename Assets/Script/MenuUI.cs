@@ -39,34 +39,46 @@ public class MenuUI : MonoBehaviour
         var shade = Rt("Shade", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         home = shade.gameObject;
         var shadeImg = home.AddComponent<Image>();
-        shadeImg.sprite = UIKit.Flat();
-        shadeImg.color = new Color(1f, .95f, .8f, .35f);
+        shadeImg.sprite = UIKit.MenuGradient();
+        shadeImg.color = Color.white;
         shadeImg.raycastTarget = false;
 
         var safe = Rt("Safe", shade, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         safe.gameObject.AddComponent<AngryBall.SafeAreaFitter>();
 
-        var tl = new Vector2(0f, 1f);
-        var left = new Vector2(0f, .5f);
+        var bc = new Vector2(.5f, 0f);
+        var plat = Rt("Platform", shade, bc, bc, new Vector2(0, 8), new Vector2(460, 30));
+        var pi = plat.gameObject.AddComponent<Image>(); UIKit.Round(pi, UIKit.Green); pi.raycastTarget = false;
+        UIKit.Toy(pi, 3f);
+        var ps = plat.gameObject.AddComponent<Shadow>(); ps.effectColor = new Color32(0x4A, 0x8F, 0x33, 255); ps.effectDistance = new Vector2(0, -10);
+        var tex = Resources.Load<Texture2D>("UI/ball");
+        if (tex)
+        {
+            var ball = Rt("Ball", shade, bc, bc, new Vector2(250, 52), new Vector2(84, 84));
+            var bi = ball.gameObject.AddComponent<Image>();
+            bi.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f));
+            bi.raycastTarget = false;
+            ball.gameObject.AddComponent<Bob>();
+        }
 
-        var ball = Rt("Ball", safe, tl, tl, new Vector2(88, -78), new Vector2(84, 84));
-        var bi = ball.gameObject.AddComponent<Image>(); bi.sprite = UIKit.Ball(); bi.raycastTarget = false;
-        ball.gameObject.AddComponent<Bob>();
-        Label("Title", safe, "Angry Ball", 58, tl, new Vector2(350, -62), new Vector2(380, 70), UIKit.Coral, true, TextAnchor.MiddleLeft);
-        Label("Tag", safe, "Tilt the island. Guide the ball down.", 17, tl, new Vector2(362, -108), new Vector2(380, 26), UIKit.Ink, false, TextAnchor.MiddleLeft);
+        var top = new Vector2(.5f, 1f);
+        var l1 = Label("Title", safe, "ANGRY", 60, top, new Vector2(0, -42), new Vector2(420, 64), UIKit.Coral, true, TextAnchor.MiddleCenter);
+        var l2 = Label("Title2", safe, "BALL", 60, top, new Vector2(0, -96), new Vector2(420, 64), UIKit.Coral, true, TextAnchor.MiddleCenter);
+        l1.font = l2.font = UIKit.LogoFont;
+        Label("Tag", safe, "TILT \u00B7 ROLL \u00B7 DROP", 14, top, new Vector2(0, -136), new Vector2(380, 22), UIKit.Ink, false, TextAnchor.MiddleCenter);
 
-        var play = MakeButton("Play", safe, "Play", UIKit.Coral, left, new Vector2(190, 18), new Vector2(300, 84), 46, "START");
+        var play = MakeButton("Play", safe, "Play", UIKit.Coral, top, new Vector2(0, -184), new Vector2(240, 56), 30, "START");
         play.gameObject.AddComponent<Pulser>();
-        MakeButton("Shop", safe, "Shop", UIKit.Amber, left, new Vector2(100, -58), new Vector2(124, 52), 24, "STORE");
-        MakeButton("Runs", safe, "Best runs", UIKit.Teal, left, new Vector2(232, -58), new Vector2(124, 52), 24, "STATS");
-        MakeButton("Settings", safe, "Settings", UIKit.Violet, left, new Vector2(364, -58), new Vector2(124, 52), 24, null, () => GameUI.OpenSettings());
-        MakeButton("How", safe, "How to play", UIKit.Blue, left, new Vector2(166, -122), new Vector2(172, 44), 20, "HOW");
+        MakeButton("Shop", safe, "Shop", UIKit.Amber, top, new Vector2(-136, -246), new Vector2(124, 40), 18, "STORE");
+        MakeButton("Runs", safe, "Best runs", UIKit.Green, top, new Vector2(0, -246), new Vector2(124, 40), 18, "STATS");
+        MakeButton("Settings", safe, "Settings", UIKit.Amber, top, new Vector2(136, -246), new Vector2(124, 40), 18, null, () => GameUI.OpenSettings());
+        MakeButton("How", safe, "How to play", UIKit.Green, new Vector2(0f, 0f), new Vector2(72, 24), new Vector2(118, 32), 14, "HOW");
         if (Application.platform != RuntimePlatform.Android && Application.platform != RuntimePlatform.IPhonePlayer)
-            MakeButton("Quit", safe, "Quit", UIKit.Blue, new Vector2(1f, 0f), new Vector2(-70, 40), new Vector2(100, 44), 20, "EXIT");
+            MakeButton("Quit", safe, "Quit", UIKit.Coral, new Vector2(1f, 0f), new Vector2(-60, 24), new Vector2(90, 32), 14, "EXIT");
 
         var tr = new Vector2(1f, 1f);
         var chip = Rt("Coins", safe, tr, tr, new Vector2(-84, -34), new Vector2(124, 40));
-        var ci = chip.gameObject.AddComponent<Image>(); UIKit.Round(ci, UIKit.Cream); UIKit.Toy(ci, 2f); ci.raycastTarget = false;
+        var ci = chip.gameObject.AddComponent<Image>(); UIKit.Round(ci, UIKit.Cream); UIKit.Toy(ci, 2.5f); ci.raycastTarget = false;
         coins = Label("Value", chip, "", 24, Vector2.zero, Vector2.zero, Vector2.zero, UIKit.Ink, false, TextAnchor.MiddleCenter);
         var cr = coins.rectTransform; cr.anchorMin = Vector2.zero; cr.anchorMax = Vector2.one; cr.offsetMin = cr.offsetMax = Vector2.zero;
 
@@ -124,9 +136,10 @@ public class MenuUI : MonoBehaviour
         // Legacy text sat on a dark background; on the cream toy-box pages it needs the ink colour and a size that fits.
         foreach (var t in root.GetComponentsInChildren<TMPro.TMP_Text>(true))
         {
-            if (t.GetComponentInParent<Button>(true) != null) { t.enableAutoSizing = true; t.fontSizeMax = t.fontSize; t.fontSizeMin = 8; t.fontSize = Mathf.Min(t.fontSize, 30); continue; }
+            if (t.GetComponentInParent<Button>(true) != null) { t.font = UIKit.TmpFont; t.enableAutoSizing = true; t.fontSizeMax = t.fontSize; t.fontSizeMin = 8; t.fontSize = Mathf.Min(t.fontSize, 30); continue; }
             if (System.Text.RegularExpressions.Regex.IsMatch(t.text ?? "", "^(WEIGHT|Size)|- BUY")) { t.enabled = false; continue; }
             t.color = UIKit.Ink;
+            t.font = UIKit.TmpFont;
             t.enableAutoSizing = true; t.fontSizeMax = Mathf.Min(t.fontSize, 40); t.fontSizeMin = 8;
         }
         var grid = root.Find("Stats/Grid") as RectTransform;
@@ -165,7 +178,7 @@ public class MenuUI : MonoBehaviour
         if (anchor.x == 0f && align == TextAnchor.MiddleLeft) rt.pivot = new Vector2(.5f, .5f);
         var t = rt.gameObject.AddComponent<Text>();
         t.font = UIKit.Font; t.text = text; t.fontSize = size; t.alignment = align; t.color = color; t.raycastTarget = false;
-        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
         if (outline)
         {
             var o = rt.gameObject.AddComponent<Outline>();
@@ -180,11 +193,12 @@ public class MenuUI : MonoBehaviour
         var img = rt.gameObject.AddComponent<Image>();
         UIKit.Round(img, color);
         UIKit.Toy(img, 3f);
+        var sh = rt.gameObject.AddComponent<Shadow>(); sh.effectColor = Color.Lerp(color, UIKit.Ink, .35f); sh.effectDistance = new Vector2(0, -6);
         var b = rt.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         rt.gameObject.AddComponent<PressScale>();
         rt.gameObject.AddComponent<MenuEntrance>().delay = parent.childCount * .04f;
-        var t = Label("Label", rt, label, fontSize, new Vector2(.5f, .5f), Vector2.zero, size, Color.white, true, TextAnchor.MiddleCenter);
+        var t = Label("Label", rt, label, fontSize, new Vector2(.5f, .5f), Vector2.zero, size, color == UIKit.Coral ? Color.white : UIKit.Ink, false, TextAnchor.MiddleCenter);
         t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
         t.rectTransform.offsetMin = t.rectTransform.offsetMax = Vector2.zero;
         if (action != null) b.onClick.AddListener(action);

@@ -89,6 +89,11 @@ def main():
     make_icon("Assets/Icons/icon-adaptive-bg.png", 432, 0, True, False)
     make_icon("Assets/Icons/icon-adaptive-fg.png", 432, .24, False, True)
 
+    os.makedirs("Assets/Resources/UI", exist_ok=True)
+    im = canvas(256, 256)
+    ball(ImageDraw.Draw(im), 128 * S, 128 * S, 116 * S)
+    down(im, (256, 256)).save("Assets/Resources/UI/ball.png")
+
     # Logo (transparent): ball above the wordmark.
     w, h = 900, 620
     im = canvas(w, h)

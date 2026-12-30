@@ -11,32 +11,37 @@ public static class UIKit
     public static readonly Color Gold = new Color32(0xFF, 0xC8, 0x3D, 255);
     public static readonly Color Green = new Color32(0x6C, 0xC2, 0x4A, 255);
     public static readonly Color Coral = new Color32(0xF2, 0x5C, 0x54, 255);
-    public static readonly Color Blue = new Color32(0x4F, 0xA8, 0xD8, 255);
-    public static readonly Color Violet = new Color32(0xB0, 0x78, 0xD0, 255);
-    public static readonly Color Teal = new Color32(0x3F, 0xB8, 0xA0, 255);
+    public static readonly Color Blue = new Color32(0xFF, 0x9F, 0x1C, 255);
+    public static readonly Color Violet = new Color32(0xFF, 0x9F, 0x1C, 255);
+    public static readonly Color Teal = new Color32(0x6C, 0xC2, 0x4A, 255);
     public static readonly Color Cream = new Color32(0xFF, 0xF9, 0xEC, 255);
     public static readonly Color Amber = new Color32(0xFF, 0x9F, 0x1C, 255);
 
     static Sprite round, circle, ball, gradient;
     static Font font;
 
-    public static Font Font => font ? font : (font = Resources.Load<Font>("Fonts/LilitaOne-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+    static Font logo, ui;
+    public static Font LogoFont => logo ? logo : (logo = Resources.Load<Font>("Fonts/LilitaOne-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+    static TMP_FontAsset tmpFont;
+    public static TMP_FontAsset TmpFont => tmpFont ? tmpFont : (tmpFont = TMP_FontAsset.CreateFontAsset(Font));
+    public static Font Font_Old => font ? font : (font = Resources.Load<Font>("Fonts/LilitaOne-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+    public static Font Font => ui ? ui : (ui = Resources.Load<Font>("Fonts/Rubik-Bold") ?? LogoFont);
 
     public static Sprite Round()
     {
         if (round) return round;
-        const int n = 64; const float r = 22f;
+        const int n = 64; const float r = 14f;
         var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
         for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
             {
                 float dx = Mathf.Max(Mathf.Abs(x + .5f - n / 2f) - (n / 2f - r), 0), dy = Mathf.Max(Mathf.Abs(y + .5f - n / 2f) - (n / 2f - r), 0);
                 float a = Mathf.Clamp01(.5f - (Mathf.Sqrt(dx * dx + dy * dy) - r));
-                float shade = Mathf.Lerp(.74f, 1f, Mathf.SmoothStep(0f, .55f, y / (float)n));
+                float shade = 1f;
                 t.SetPixel(x, y, new Color(shade, shade, shade, a));
             }
         t.Apply(false, true);
-        return round = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(24, 24, 24, 24));
+        return round = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(18, 18, 18, 18));
     }
 
     static Sprite flat;
@@ -102,7 +107,7 @@ public static class UIKit
         return ball = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
     }
 
-    static Sprite MenuGradient()
+    internal static Sprite MenuGradient()
     {
         if (gradient) return gradient;
         Color top = new Color32(0xFF, 0xE7, 0xB8, 255), bottom = new Color32(0xCF, 0xE8, 0xB0, 255);
@@ -110,7 +115,9 @@ public static class UIKit
         var t = new Texture2D(2, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         for (int y = 0; y < h; y++)
         {
-            var c = Color.Lerp(bottom, top, y / (h - 1f));
+            float k = y / (h - 1f);
+            Color mid = new Color32(0xFF, 0xF3, 0xDC, 255);
+            var c = k > .45f ? Color.Lerp(mid, top, (k - .45f) / .55f) : Color.Lerp(bottom, mid, k / .45f);
             t.SetPixel(0, y, c); t.SetPixel(1, y, c);
         }
         t.Apply(false, true);
