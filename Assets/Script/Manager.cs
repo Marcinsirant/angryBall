@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -9,8 +9,8 @@ public class Manager : MonoBehaviour
     public AddBallToStore AddBallToStoreController;
     private int level;
     public static event System.Action<int> LevelChanged;
-    public Joystick LeftStick { get; private set; }
-    public Joystick RightStick { get; private set; }
+    public TouchStick LeftStick { get; private set; }
+    public TouchStick RightStick { get; private set; }
     public int coin;
     public bool joystickActivated;
     public TextMeshProUGUI levelText;
@@ -90,8 +90,8 @@ public class Manager : MonoBehaviour
         joystickActivated = true;
         joysticktLeft = GameObject.Find("JoystickLeft");
         joystickRight = GameObject.Find("JoystickRight");
-        LeftStick = joysticktLeft ? joysticktLeft.GetComponent<Joystick>() : null;
-        RightStick = joystickRight ? joystickRight.GetComponent<Joystick>() : null;
+        LeftStick = joysticktLeft ? joysticktLeft.GetComponent<TouchStick>() : null;
+        RightStick = joystickRight ? joystickRight.GetComponent<TouchStick>() : null;
         menuPanelController.GetComponent<MenuPanelController>().setStats(this.stats, statsDate);
     }
 

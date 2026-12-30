@@ -32,6 +32,7 @@ public class GameUI : MonoBehaviour
         DontDestroyOnLoad(go);
         instance = go.AddComponent<GameUI>();
         UIKit.StyleScene();
+        MenuUI.Boot();
     }
 
     public static void OpenSettings() { if (instance) instance.SetPanel(true); }
@@ -145,6 +146,7 @@ public class GameUI : MonoBehaviour
     {
         var img = Img(name, parent, c, amin, amax, pos, size);
         UIKit.Round(img, c);
+        UIKit.Toy(img, 2.5f);
         return img;
     }
 
@@ -155,7 +157,14 @@ public class GameUI : MonoBehaviour
         t.font = UIKit.Font;
         t.text = text; t.fontSize = size; t.alignment = anchor; t.color = Color.white;
         t.raycastTarget = false;
-        var o = rt.gameObject.AddComponent<Outline>(); o.effectColor = new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, .9f); o.effectDistance = new Vector2(1.5f, -1.5f);
+        UIKit.Toy(t, 1.5f);
+        return t;
+    }
+
+    static Text Dark(Text t)
+    {
+        t.color = UIKit.Ink;
+        t.GetComponent<Outline>().enabled = false;
         return t;
     }
 
@@ -190,7 +199,7 @@ public class GameUI : MonoBehaviour
         var hudRoot = Rect("Hud", safe, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         hud = hudRoot.gameObject.AddComponent<CanvasGroup>();
         safe = hudRoot;
-        var pill = Panel("StarPill", safe, new Color(UIKit.Ink.r, UIKit.Ink.g, UIKit.Ink.b, .55f), top, top, new Vector2(0, -26), new Vector2(150, 40));
+        var pill = Panel("StarPill", safe, UIKit.Cream, top, top, new Vector2(0, -26), new Vector2(150, 40));
         pill.raycastTarget = false;
         for (int i = 0; i < 3; i++)
             stars[i] = Img("Star" + i, pill.transform, Color.gray, top, top, new Vector2((i - 1) * 42 + 0, -20), new Vector2(32, 32), Star());
@@ -208,24 +217,24 @@ public class GameUI : MonoBehaviour
     void BuildPanel(Transform parent)
     {
         var c = new Vector2(.5f, .5f);
-        panel = Img("Settings", parent, new Color(.06f, .05f, .18f, .75f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIKit.Flat()).gameObject;
-        var card = Panel("Card", panel.transform, new Color32(0x39, 0x32, 0x85, 255), c, c, Vector2.zero, new Vector2(440, 310));
+        panel = Img("Settings", parent, new Color(.23f, .16f, .12f, .6f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIKit.Flat()).gameObject;
+        var card = Panel("Card", panel.transform, UIKit.Cream, c, c, Vector2.zero, new Vector2(440, 310));
         card.gameObject.AddComponent<PopIn>();
-        Label("Title", card.transform, "SETTINGS", 32, TextAnchor.MiddleCenter, c, c, new Vector2(0, 124), new Vector2(300, 40));
+        Dark(Label("Title", card.transform, "SETTINGS", 32, TextAnchor.MiddleCenter, c, c, new Vector2(0, 124), new Vector2(300, 40)));
         MakeSlider(card.transform, "Music", 78, GameSettings.MusicVolume, GameSettings.SetMusic);
         MakeSlider(card.transform, "Sound FX", 40, GameSettings.SfxVolume, GameSettings.SetSfx);
         MakeToggle(card.transform, "Haptics (vibration)", 2, GameSettings.Haptics, GameSettings.SetHaptics);
         MakeToggle(card.transform, "Screen shake", -32, GameSettings.ScreenShake, GameSettings.SetShake);
         MakeToggle(card.transform, "Large text", -66, GameSettings.LargeText, v => { GameSettings.SetLargeText(v); ApplyTextScale(); });
-        MakeButton("Close", card.transform, "CLOSE", UIKit.Green, c, new Vector2(0, -116), new Vector2(170, 48), () => SetPanel(false), 22);
+        MakeButton("Close", card.transform, "CLOSE", UIKit.Coral, c, new Vector2(0, -116), new Vector2(170, 48), () => SetPanel(false), 22);
         panel.SetActive(false);
     }
 
     void BuildResult(Transform parent)
     {
         var c = new Vector2(.5f, .5f);
-        result = Img("Result", parent, new Color(.04f, .03f, .14f, .78f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIKit.Flat()).gameObject;
-        var card = Panel("Card", result.transform, new Color32(0x39, 0x32, 0x85, 255), c, c, Vector2.zero, new Vector2(400, 290));
+        result = Img("Result", parent, new Color(.23f, .16f, .12f, .65f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIKit.Flat()).gameObject;
+        var card = Panel("Card", result.transform, UIKit.Cream, c, c, Vector2.zero, new Vector2(400, 290));
         resultCard = card.rectTransform;
         var ribbon = Panel("Ribbon", card.transform, UIKit.Coral, c, c, new Vector2(0, 138), new Vector2(300, 46));
         resultTitle = Label("Title", ribbon.transform, "LEVEL COMPLETE", 28, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -235,10 +244,10 @@ public class GameUI : MonoBehaviour
             s.rectTransform.localRotation = Quaternion.Euler(0, 0, (1 - i) * 10f);
             resultStars[i] = s;
         }
-        resultLevel = Label("Level", card.transform, "", 36, TextAnchor.MiddleCenter, c, c, new Vector2(0, -22), new Vector2(360, 44));
+        resultLevel = Dark(Label("Level", card.transform, "", 36, TextAnchor.MiddleCenter, c, c, new Vector2(0, -22), new Vector2(360, 44)));
         resultBest = Label("Best", card.transform, "", 22, TextAnchor.MiddleCenter, c, c, new Vector2(0, -58), new Vector2(360, 30));
-        resultBest.color = UIKit.Gold;
-        MakeButton("Continue", card.transform, "CONTINUE", UIKit.Green, c, new Vector2(0, -108), new Vector2(190, 48), HideResult, 26);
+        resultBest.color = UIKit.Ink; resultBest.GetComponent<Outline>().enabled = false;
+        MakeButton("Continue", card.transform, "CONTINUE", UIKit.Coral, c, new Vector2(0, -108), new Vector2(190, 48), HideResult, 26);
         result.SetActive(false);
     }
 
@@ -280,8 +289,8 @@ public class GameUI : MonoBehaviour
     void MakeSlider(Transform parent, string label, float y, float value, UnityEngine.Events.UnityAction<float> onChange)
     {
         var c = new Vector2(.5f, .5f);
-        Label(label, parent, label, 21, TextAnchor.MiddleLeft, c, c, new Vector2(-120, y), new Vector2(150, 30));
-        var bg = Img("Slider", parent, new Color(.12f, .1f, .35f), c, c, new Vector2(80, y), new Vector2(180, 14), UIKit.Round());
+        Dark(Label(label, parent, label, 21, TextAnchor.MiddleLeft, c, c, new Vector2(-120, y), new Vector2(150, 30)));
+        var bg = Img("Slider", parent, new Color(.85f, .76f, .6f), c, c, new Vector2(80, y), new Vector2(180, 14), UIKit.Round());
         bg.type = Image.Type.Sliced;
         var fillArea = Rect("Fill Area", bg.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         var fill = Img("Fill", fillArea, UIKit.Amber, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, UIKit.Round());
@@ -297,8 +306,8 @@ public class GameUI : MonoBehaviour
     void MakeToggle(Transform parent, string label, float y, bool value, UnityEngine.Events.UnityAction<bool> onChange)
     {
         var c = new Vector2(.5f, .5f);
-        Label(label, parent, label, 21, TextAnchor.MiddleLeft, c, c, new Vector2(-70, y), new Vector2(260, 30));
-        var box = Panel("Toggle", parent, new Color(.12f, .1f, .35f), c, c, new Vector2(150, y), new Vector2(32, 32));
+        Dark(Label(label, parent, label, 21, TextAnchor.MiddleLeft, c, c, new Vector2(-70, y), new Vector2(260, 30)));
+        var box = Panel("Toggle", parent, new Color(.85f, .76f, .6f), c, c, new Vector2(150, y), new Vector2(32, 32));
         var mark = Panel("Mark", box.transform, UIKit.Green, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-9, -9));
         mark.rectTransform.anchorMin = Vector2.zero; mark.rectTransform.anchorMax = Vector2.one; mark.rectTransform.sizeDelta = new Vector2(-9, -9);
         var t = box.gameObject.AddComponent<Toggle>();
@@ -334,7 +343,7 @@ public class GameUI : MonoBehaviour
     void Update()
     {
         Juice.ReleaseIdleEmitter();
-        bool showHud = !UIKit.MenuVisible();
+        bool showHud = !UIKit.MenuVisible() && (Time.timeScale > 0f || paused || result.activeSelf);
         if (hud.blocksRaycasts != showHud)
         {
             hud.alpha = showHud ? 1f : 0f;

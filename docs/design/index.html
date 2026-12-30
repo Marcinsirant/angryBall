@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angry Ball – menu style proposals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;700&family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&family=Sigmar+One&family=Rubik:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#14122b;color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;padding:40px 24px 80px}
+h1{font:400 40px 'Lilita One',sans-serif;text-align:center}
+.lead{text-align:center;opacity:.75;max-width:640px;margin:8px auto 40px}
+.dir{max-width:1240px;margin:0 auto 72px}
+.head{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-bottom:20px}
+.head h2{font:400 30px 'Lilita One',sans-serif}
+.head p{flex:1 1 360px;opacity:.8}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;font-size:13px}
+.sw{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.35)}
+.tag{background:rgba(255,255,255,.1);padding:4px 10px;border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:22px}
+.cap{font-size:12px;opacity:.6;margin:6px 4px 0}
+.scr{position:relative;aspect-ratio:20/9;border-radius:22px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);box-shadow:0 14px 40px #0008;container-type:inline-size}
+.scr .sky{position:absolute;inset:0;background:var(--sky)}
+.scr .ball{position:absolute;border-radius:50%;background:var(--ballg);box-shadow:inset -.6cqw -.8cqw 1.4cqw #0004,0 1.4cqw 2cqw #0003}
+.scr .plat{position:absolute;background:var(--plat);border-radius:var(--r2);box-shadow:0 1.2cqw 0 var(--platd)}
+.in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw}
+.logo{font:var(--logofont);font-size:6.4cqw;line-height:.95;color:var(--logo);text-shadow:var(--logosh);letter-spacing:var(--ls);text-align:center}
+.logo small{display:block;font-size:2cqw;color:var(--acc);letter-spacing:.4cqw;margin-top:1cqw}
+.btn{font:var(--btnfont);font-size:3.2cqw;padding:1.2cqw 5cqw;border-radius:var(--r);background:var(--b1);color:var(--b1t);box-shadow:0 .8cqw 0 var(--b1d);min-width:22cqw;text-align:center}
+.btn.s{background:var(--b2);color:var(--b2t);box-shadow:0 .8cqw 0 var(--b2d);font-size:2.4cqw;padding:1cqw 3cqw;min-width:0}
+.row{display:flex;gap:1.4cqw}
+.panel{background:var(--panel);border-radius:var(--r3);padding:2.4cqw 3.4cqw;box-shadow:0 1.4cqw 3cqw #0004;border:var(--pb);text-align:center;color:var(--pt)}
+.panel h3{font:var(--btnfont);font-size:4cqw;margin-bottom:1.2cqw}
+.chip{position:absolute;top:2cqw;right:2.4cqw;background:var(--panel);color:var(--pt);border-radius:99px;padding:.6cqw 2cqw;font:var(--btnfont);font-size:2.4cqw;border:var(--pb)}
+.stars{font-size:6cqw;color:var(--star);letter-spacing:.6cqw;text-shadow:0 .5cqw 0 #0003}
+.stars i{font-style:normal;opacity:.3}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4cqw}
+.lv div{background:var(--b2);color:var(--b2t);border-radius:var(--r2);padding:.9cqw 2.2cqw;font:var(--btnfont);font-size:2.6cqw;box-shadow:0 .5cqw 0 var(--b2d)}
+.lv div span{display:block;font-size:1.4cqw;color:var(--star);letter-spacing:.2cqw}
+.lv .lock{opacity:.45}
+.sl{height:1.4cqw;width:30cqw;border-radius:9cqw;background:#0003;position:relative;margin:.8cqw auto}
+.sl b{position:absolute;inset:0 40% 0 0;border-radius:9cqw;background:var(--b1)}
+.sl::after{content:"";position:absolute;left:58%;top:-.7cqw;width:2.8cqw;height:2.8cqw;border-radius:50%;background:#fff;box-shadow:0 .3cqw .6cqw #0006}
+.hud{position:absolute;top:2cqw;left:2.4cqw;display:flex;gap:1.2cqw}
+.pill{background:var(--panel);color:var(--pt);padding:.6cqw 2cqw;border-radius:99px;font:var(--btnfont);font-size:2.2cqw;border:var(--pb)}
+.dim{position:absolute;inset:0;background:#0006}
+.lab{display:flex;justify-content:space-between;font-size:2.2cqw;margin:.6cqw 0;gap:4cqw}
+/* directions */
+.A{--bg:#bfe9ff;--sky:linear-gradient(#7fd0ff,#e9f9ff 65%,#c6f0c4);--ink:#1e1b4b;--font:'Fredoka',sans-serif;--btnfont:700 1em 'Fredoka',sans-serif;--logofont:400 1em 'Lilita One',sans-serif;--logo:#ffc83d;--logosh:0 .6cqw 0 #e0701f,0 1.2cqw 0 #8a3a14,0 2cqw 2cqw #0003;--ls:.2cqw;--acc:#fff;--b1:#2fcb6e;--b1t:#fff;--b1d:#169a4d;--b2:#fff;--b2t:#1e1b4b;--b2d:#b6d3e6;--panel:#fff;--pt:#1e1b4b;--pb:.4cqw solid #fff;--r:99px;--r2:2cqw;--r3:3cqw;--star:#ffc83d;--ballg:radial-gradient(circle at 32% 28%,#ffd27a,#ff8a1f 55%,#d65a00);--plat:linear-gradient(#ffb3d9,#ff8cc4);--platd:#c95a97}
+.B{--bg:#1b1148;--sky:radial-gradient(circle at 70% 20%,#6a3bd6 0,#2a1670 45%,#120a33 100%);--ink:#fff;--font:'Baloo 2',sans-serif;--btnfont:800 1em 'Baloo 2',sans-serif;--logofont:400 1em 'Sigmar One',sans-serif;--logo:#fff;--logosh:0 0 2cqw #ff5fd2,0 0 4cqw #8e5cf7,0 .6cqw 0 #5b2bb8;--ls:.1cqw;--acc:#7cf5ff;--b1:linear-gradient(#ff5fd2,#c43bff);--b1t:#fff;--b1d:#7a1fb8;--b2:#2d2070;--b2t:#d8ccff;--b2d:#150c3b;--panel:rgba(40,24,100,.78);--pt:#fff;--pb:.25cqw solid #8e5cf7;--r:3cqw;--r2:1.6cqw;--r3:2.6cqw;--star:#7cf5ff;--ballg:radial-gradient(circle at 32% 28%,#a9fbff,#2bc4ff 55%,#1068c9);--plat:linear-gradient(#5b3fc4,#3a2894);--platd:#1a0f52}
+.C{--bg:#fff3dc;--sky:linear-gradient(#ffe7b8,#fff3dc 55%,#cfe8b0);--ink:#3b2a1e;--font:'Rubik',sans-serif;--btnfont:700 1em 'Rubik',sans-serif;--logofont:400 1em 'Lilita One',sans-serif;--logo:#f25c54;--logosh:0 .5cqw 0 #8f2a25,0 1.4cqw 1.6cqw #0003;--ls:.15cqw;--acc:#3b2a1e;--b1:#f25c54;--b1t:#fff;--b1d:#a93a34;--b2:#fff9ec;--b2t:#3b2a1e;--b2d:#d9c39d;--panel:#fff9ec;--pt:#3b2a1e;--pb:.4cqw solid #3b2a1e;--r:2cqw;--r2:1.2cqw;--r3:2cqw;--star:#ff9f1c;--ballg:radial-gradient(circle at 32% 28%,#ff8d86,#f25c54 55%,#b0332d);--plat:linear-gradient(#9be36d,#6cc24a);--platd:#4a8f33}
+</style></head><body>
+<h1>Angry Ball – menu style proposals</h1>
+<p class="lead">Three directions for the main menu, level select, pause and level complete screens. Mockups only; nothing is implemented in Unity yet. Pick one (or mix) and I will build it. All fonts are OFL; all art is generated in code or CC0.</p>
+<div id="root"></div>
+<script>
+const D=[
+{c:'A',name:'A · Sky Candy',desc:'Bright, bubbly and friendly. Sunny sky, chunky gold logo, pill buttons with a soft 3D edge. Closest to the current fairy look; best for a wide, casual audience.',pal:['#7fd0ff','#2fcb6e','#ffc83d','#ff8cc4','#1e1b4b'],fonts:'Lilita One (logo) · Fredoka (UI)',btn:'Pill, 3D drop edge, white secondary',logo:'ANGRY<br>BALL'},
+{c:'B',name:'B · Neon Dusk',desc:'Dark violet night with glowing magenta and cyan. Glassy panels and glow outlines make the ball and effects pop. Feels like a premium arcade game.',pal:['#120a33','#8e5cf7','#ff5fd2','#7cf5ff','#ffffff'],fonts:'Sigmar One (logo) · Baloo 2 (UI)',btn:'Rounded, gradient fill, glow ring',logo:'ANGRY<br>BALL'},
+{c:'C',name:'C · Toy Box',desc:'Warm cream paper, thick dark outlines and a coral logo, like a wooden toy or sticker book. Calm, readable and a bit retro; stands out from the usual neon mobile look.',pal:['#fff3dc','#f25c54','#ff9f1c','#6cc24a','#3b2a1e'],fonts:'Lilita One (logo) · Rubik (UI)',btn:'Square-round, thick outline, flat colour',logo:'ANGRY<br>BALL'}];
+const scene=`<div class="sky"></div><div class="plat" style="left:14%;top:62%;width:72%;height:9%"></div><div class="ball" style="left:44%;top:50%;width:10%;aspect-ratio:1"></div>`;
+const screens=[
+['Main menu',`${scene}<div class="chip">★ 532</div><div class="in" style="gap:1.4cqw;justify-content:flex-start;padding-top:3cqw"><div class="logo">%L%<small>TILT · ROLL · DROP</small></div><div class="btn">Play</div><div class="row"><div class="btn s">Shop</div><div class="btn s">Levels</div><div class="btn s">Settings</div></div></div>`],
+['Level select',`<div class="sky"></div><div class="in"><div class="panel" style="padding:2cqw 3cqw"><h3>Choose a level</h3><div class="lv"><div>1<span>★★★</span></div><div>2<span>★★☆</span></div><div>3<span>★☆☆</span></div><div>4<span>☆☆☆</span></div><div class="lock">5<span>🔒</span></div><div class="lock">6<span>🔒</span></div><div class="lock">7<span>🔒</span></div><div class="lock">8<span>🔒</span></div><div class="lock">9<span>🔒</span></div><div class="lock">10<span>🔒</span></div></div></div><div class="btn s">Back</div></div>`],
+['Pause',`${scene}<div class="hud"><div class="pill">Level 3</div><div class="pill">★ 532</div></div><div class="dim"></div><div class="in"><div class="panel"><h3>Paused</h3><div class="row" style="flex-direction:column;gap:1.2cqw;align-items:center"><div class="btn">Resume</div><div class="row"><div class="btn s">Restart</div><div class="btn s">Settings</div><div class="btn s">Menu</div></div><div class="lab"><span>Music</span><div class="sl"><b></b></div></div></div></div></div>`],
+['Level complete',`${scene}<div class="dim"></div><div class="in"><div class="panel"><h3>Level complete</h3><div class="stars">★★<i>★</i></div><div class="lab"><span>Time</span><b>0:42</b></div><div class="lab"><span>Coins</span><b>+120</b></div><div class="row" style="margin-top:1.4cqw;justify-content:center"><div class="btn s">Retry</div><div class="btn">Next level</div></div></div></div>`]];
+const root=document.getElementById('root');
+D.forEach(d=>{const s=document.createElement('section');s.className='dir '+d.c;
+s.innerHTML=`<div class="head"><h2>${d.name}</h2><p>${d.desc}</p></div>
+<div class="meta">${d.pal.map(p=>`<div class="sw" style="background:${p}"></div>`).join('')}<span class="tag">${d.fonts}</span><span class="tag">${d.btn}</span></div>
+<div class="grid">${screens.map(([n,h])=>`<div><div class="scr">${h.replace('%L%',d.logo)}</div><div class="cap">${n}</div></div>`).join('')}</div>`;root.appendChild(s)});
+</script></body></html>

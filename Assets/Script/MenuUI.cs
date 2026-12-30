@@ -1,0 +1,227 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Home screen drawn over the live 3D scene. The old scene buttons stay in place (hidden) and receive the clicks.
+public class MenuUI : MonoBehaviour
+{
+    static MenuUI instance;
+
+    Canvas canvas;
+    GameObject home;
+    CanvasGroup oldButtons;
+    Image oldBackground;
+    Text coins;
+    Button start;
+    bool shown;
+    readonly System.Collections.Generic.List<CanvasGroup> hud = new System.Collections.Generic.List<CanvasGroup>();
+    readonly System.Collections.Generic.Dictionary<string, Button> map = new System.Collections.Generic.Dictionary<string, Button>();
+
+    internal static void Boot()
+    {
+        if (instance) return;
+        var go = new GameObject("MenuUI");
+        DontDestroyOnLoad(go);
+        instance = go.AddComponent<MenuUI>();
+    }
+
+    void Awake()
+    {
+        canvas = gameObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 12;
+        var scaler = gameObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(800, 360);
+        scaler.matchWidthOrHeight = 0.5f;
+        gameObject.AddComponent<GraphicRaycaster>();
+
+        var shade = Rt("Shade", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        home = shade.gameObject;
+        var shadeImg = home.AddComponent<Image>();
+        shadeImg.sprite = UIKit.Flat();
+        shadeImg.color = new Color(1f, .95f, .8f, .35f);
+        shadeImg.raycastTarget = false;
+
+        var safe = Rt("Safe", shade, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        safe.gameObject.AddComponent<AngryBall.SafeAreaFitter>();
+
+        var tl = new Vector2(0f, 1f);
+        var left = new Vector2(0f, .5f);
+
+        var ball = Rt("Ball", safe, tl, tl, new Vector2(88, -78), new Vector2(84, 84));
+        var bi = ball.gameObject.AddComponent<Image>(); bi.sprite = UIKit.Ball(); bi.raycastTarget = false;
+        ball.gameObject.AddComponent<Bob>();
+        Label("Title", safe, "Angry Ball", 58, tl, new Vector2(350, -62), new Vector2(380, 70), UIKit.Coral, true, TextAnchor.MiddleLeft);
+        Label("Tag", safe, "Tilt the island. Guide the ball down.", 17, tl, new Vector2(362, -108), new Vector2(380, 26), UIKit.Ink, false, TextAnchor.MiddleLeft);
+
+        var play = MakeButton("Play", safe, "Play", UIKit.Coral, left, new Vector2(190, 18), new Vector2(300, 84), 46, "START");
+        play.gameObject.AddComponent<Pulser>();
+        MakeButton("Shop", safe, "Shop", UIKit.Amber, left, new Vector2(100, -58), new Vector2(124, 52), 24, "STORE");
+        MakeButton("Runs", safe, "Best runs", UIKit.Teal, left, new Vector2(232, -58), new Vector2(124, 52), 24, "STATS");
+        MakeButton("Settings", safe, "Settings", UIKit.Violet, left, new Vector2(364, -58), new Vector2(124, 52), 24, null, () => GameUI.OpenSettings());
+        MakeButton("How", safe, "How to play", UIKit.Blue, left, new Vector2(166, -122), new Vector2(172, 44), 20, "HOW");
+        if (Application.platform != RuntimePlatform.Android && Application.platform != RuntimePlatform.IPhonePlayer)
+            MakeButton("Quit", safe, "Quit", UIKit.Blue, new Vector2(1f, 0f), new Vector2(-70, 40), new Vector2(100, 44), 20, "EXIT");
+
+        var tr = new Vector2(1f, 1f);
+        var chip = Rt("Coins", safe, tr, tr, new Vector2(-84, -34), new Vector2(124, 40));
+        var ci = chip.gameObject.AddComponent<Image>(); UIKit.Round(ci, UIKit.Cream); UIKit.Toy(ci, 2f); ci.raycastTarget = false;
+        coins = Label("Value", chip, "", 24, Vector2.zero, Vector2.zero, Vector2.zero, UIKit.Ink, false, TextAnchor.MiddleCenter);
+        var cr = coins.rectTransform; cr.anchorMin = Vector2.zero; cr.anchorMax = Vector2.one; cr.offsetMin = cr.offsetMax = Vector2.zero;
+
+        home.SetActive(false);
+    }
+
+    void BindOld()
+    {
+        var sb = UIKit.StartButton;
+        if (sb == start) return;
+        start = sb;
+        shown = false;
+        home.SetActive(false);
+        map.Clear();
+        oldButtons = null; oldBackground = null;
+        if (!sb) return;
+        var group = sb.transform.parent;
+        oldButtons = group.GetComponent<CanvasGroup>() ?? group.gameObject.AddComponent<CanvasGroup>();
+        foreach (var b in group.GetComponentsInChildren<Button>(true))
+        {
+            var t = b.GetComponentInChildren<TMP_Text>(true);
+            if (!t) continue;
+            string s = t.text.ToUpperInvariant();
+            foreach (var key in new[] { "START", "STORE", "STATS", "HOW", "EXIT" })
+                if (s.Contains(key)) map[key] = b;
+        }
+        hud.Clear();
+        foreach (var tf in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+        {
+            bool named = tf.name == "Stop" || tf.name == "CoinText" || tf.name == "LevelText" || tf.name == "CoinImage" || tf.name == "LevelImage" || tf.GetComponent<TouchStick>();
+            if (!named || tf.GetComponentInParent<MenuPanelController>(true) || tf.GetComponentInParent<GameUI>(true) || tf.GetComponentInParent<MenuUI>(true)) continue;
+            hud.Add(tf.GetComponent<CanvasGroup>() ?? tf.gameObject.AddComponent<CanvasGroup>());
+        }
+        var mpc = sb.GetComponentInParent<MenuPanelController>(true);
+        if (mpc && mpc.background) oldBackground = mpc.background.GetComponent<Image>();
+        if (mpc) FixStore(mpc.transform);
+        foreach (var im in FindObjectsByType<Image>(FindObjectsInactive.Include))
+            if (im.name.StartsWith("CoinImage") && im.GetComponentInParent<GameUI>(true) == null) im.color = UIKit.Gold;
+    }
+
+    // The legacy store page was laid out for taller cards; give the card list its own band and shrink the footer controls.
+    static void FixStore(Transform root)
+    {
+        var scroll = root.Find("Store/ScrollArea") as RectTransform;
+        if (scroll) { scroll.sizeDelta = new Vector2(720, 268); scroll.anchoredPosition = new Vector2(0, -140); }
+        var back = root.Find("Store/Back (1)") as RectTransform;
+        if (back) { back.sizeDelta = new Vector2(170, 50); back.anchoredPosition = new Vector2(0, -152); }
+        var back0 = root.Find("Back") as RectTransform;
+        if (back0) { back0.sizeDelta = new Vector2(170, 50); back0.anchoredPosition = new Vector2(0, -152); }
+        var ads = root.Find("Store/Ads") as RectTransform;
+        if (ads) { ads.sizeDelta = new Vector2(200, 50); ads.anchoredPosition = new Vector2(-250, -152); }
+        var coin = root.Find("Store/CoinImage") as RectTransform;
+        if (coin) { coin.anchoredPosition = new Vector2(200, -152); coin.localScale = new Vector3(.7f, .7f, 1f); }
+
+        // Legacy text sat on a dark background; on the cream toy-box pages it needs the ink colour and a size that fits.
+        foreach (var t in root.GetComponentsInChildren<TMPro.TMP_Text>(true))
+        {
+            if (t.GetComponentInParent<Button>(true) != null) { t.enableAutoSizing = true; t.fontSizeMax = t.fontSize; t.fontSizeMin = 8; t.fontSize = Mathf.Min(t.fontSize, 30); continue; }
+            if (System.Text.RegularExpressions.Regex.IsMatch(t.text ?? "", "^(WEIGHT|Size)|- BUY")) { t.enabled = false; continue; }
+            t.color = UIKit.Ink;
+            t.enableAutoSizing = true; t.fontSizeMax = Mathf.Min(t.fontSize, 40); t.fontSizeMin = 8;
+        }
+        var grid = root.Find("Stats/Grid") as RectTransform;
+        if (grid) grid.localScale = Vector3.one * .62f;
+    }
+
+    void Update()
+    {
+        BindOld();
+        bool vis = start && start.isActiveAndEnabled && start.gameObject.activeInHierarchy;
+        if (vis != shown)
+        {
+            shown = vis;
+            home.SetActive(vis);
+            if (oldButtons) { oldButtons.alpha = vis ? 0f : 1f; oldButtons.blocksRaycasts = !vis; oldButtons.interactable = !vis; }
+            if (oldBackground) oldBackground.enabled = !vis;
+            foreach (var g in hud) if (g) g.alpha = vis ? 0f : 1f;
+        }
+        if (vis && Manager.manager) coins.text = "\u2605 " + Manager.manager.coin;
+    }
+
+    static RectTransform Rt(string name, Transform parent, Vector2 min, Vector2 max, Vector2 pos, Vector2 size)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.anchorMin = min; rt.anchorMax = max;
+        if (min == Vector2.zero && max == Vector2.one) { rt.offsetMin = rt.offsetMax = Vector2.zero; }
+        else { rt.anchoredPosition = pos; rt.sizeDelta = size; }
+        return rt;
+    }
+
+    static Text Label(string name, Transform parent, string text, int size, Vector2 anchor, Vector2 pos, Vector2 sz, Color color, bool outline, TextAnchor align)
+    {
+        var rt = Rt(name, parent, anchor, anchor, pos, sz);
+        if (anchor.x == 0f && align == TextAnchor.MiddleLeft) rt.pivot = new Vector2(.5f, .5f);
+        var t = rt.gameObject.AddComponent<Text>();
+        t.font = UIKit.Font; t.text = text; t.fontSize = size; t.alignment = align; t.color = color; t.raycastTarget = false;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        if (outline)
+        {
+            var o = rt.gameObject.AddComponent<Outline>();
+            o.effectColor = UIKit.Ink; o.effectDistance = new Vector2(2.5f, -2.5f);
+        }
+        return t;
+    }
+
+    Button MakeButton(string name, Transform parent, string label, Color color, Vector2 anchor, Vector2 pos, Vector2 size, int fontSize, string target, UnityEngine.Events.UnityAction action = null)
+    {
+        var rt = Rt(name, parent, anchor, anchor, pos, size);
+        var img = rt.gameObject.AddComponent<Image>();
+        UIKit.Round(img, color);
+        UIKit.Toy(img, 3f);
+        var b = rt.gameObject.AddComponent<Button>();
+        b.targetGraphic = img;
+        rt.gameObject.AddComponent<PressScale>();
+        rt.gameObject.AddComponent<MenuEntrance>().delay = parent.childCount * .04f;
+        var t = Label("Label", rt, label, fontSize, new Vector2(.5f, .5f), Vector2.zero, size, Color.white, true, TextAnchor.MiddleCenter);
+        t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
+        t.rectTransform.offsetMin = t.rectTransform.offsetMax = Vector2.zero;
+        if (action != null) b.onClick.AddListener(action);
+        else if (target != null) b.onClick.AddListener(() => { if (map.TryGetValue(target, out var old) && old) old.onClick.Invoke(); });
+        return b;
+    }
+}
+
+// Slides and fades a menu element in each time the menu opens.
+public class MenuEntrance : MonoBehaviour
+{
+    public float delay;
+    CanvasGroup g;
+    RectTransform rt;
+    Vector2 home;
+    float t;
+
+    void Awake()
+    {
+        rt = (RectTransform)transform;
+        home = rt.anchoredPosition;
+        g = gameObject.AddComponent<CanvasGroup>();
+    }
+
+    void OnEnable() { t = -delay; Apply(0f); }
+
+    void Update()
+    {
+        if (t >= 1f) return;
+        t += Time.unscaledDeltaTime / .45f;
+        Apply(Mathf.Clamp01(t));
+    }
+
+    void Apply(float k)
+    {
+        float e = UIKit.EaseOutBack(k);
+        g.alpha = Mathf.Clamp01(k * 2f);
+        rt.anchoredPosition = home + new Vector2(-70f * (1f - e), 0f);
+    }
+}

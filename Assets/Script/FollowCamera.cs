@@ -14,6 +14,7 @@ public class FollowCamera : MonoBehaviour
     float shakeMagnitude;
     Vector3 basePosition;
     bool hasBase;
+    float menuBlend;
 
     void Awake()
     {
@@ -31,10 +32,13 @@ public class FollowCamera : MonoBehaviour
     void LateUpdate()
     {
         if (target == null) return;
-        Vector3 desired = target.position + offset;
+        bool menu = UIKit.MenuVisible();
+        menuBlend = Mathf.MoveTowards(menuBlend, menu ? 1f : 0f, Time.unscaledDeltaTime * 1.5f);
+        Vector3 orbit = Quaternion.Euler(0f, Time.unscaledTime * 12f, 0f) * new Vector3(0f, 6f, -11f);
+        Vector3 desired = target.position + Vector3.Lerp(offset, orbit, menuBlend);
         float k = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
         if (!hasBase) { basePosition = desired; hasBase = true; }
-        basePosition = Vector3.Lerp(basePosition, desired, Time.timeScale > 0 ? k : 1f);
+        basePosition = Vector3.Lerp(basePosition, desired, Time.timeScale > 0 || menuBlend > 0f ? k : 1f);
 
         Vector3 pos = basePosition;
         if (shakeTime > 0f)

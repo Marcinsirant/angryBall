@@ -5,8 +5,6 @@ using UnityEngine.UI;
 // Builds the ball shop as a grid of cards: picture, ability, stats and a buy/select button.
 public class AddBallToStore : MonoBehaviour
 {
-    public GameObject ballToBuyPrefab;
-    public List<GameObject> ballPrefab;
     public List<GameObject> ballInStore;
 
     class Card { public Text button; public Image buttonImg; public int index; }
@@ -43,7 +41,7 @@ public class AddBallToStore : MonoBehaviour
         var bg = root.gameObject.AddComponent<Image>();
         bg.sprite = UIKit.Round();
         bg.type = Image.Type.Sliced;
-        bg.color = new Color32(0x39, 0x32, 0x85, 255);
+        bg.color = UIKit.Cream; UIKit.Toy(bg, 2.5f);
         bg.raycastTarget = false;
 
         var icon = New("Icon", root, new Vector2(72, 72), new Vector2(.5f, 1f), new Vector2(0, -44)).gameObject.AddComponent<Image>();
@@ -51,14 +49,15 @@ public class AddBallToStore : MonoBehaviour
         icon.raycastTarget = false;
         icon.gameObject.AddComponent<Bob>();
 
-        Txt(root, d.name.ToUpper(), 17, Color.white, new Vector2(0, -92), new Vector2(130, 20));
-        Txt(root, d.abilityName, 12, UIKit.Gold, new Vector2(0, -110), new Vector2(130, 16));
-        Txt(root, d.desc, 9, new Color(.85f, .85f, 1f), new Vector2(0, -132), new Vector2(124, 28));
+        Plain(Txt(root, d.name.ToUpper(), 17, UIKit.Ink, new Vector2(0, -92), new Vector2(130, 20)));
+        Plain(Txt(root, d.abilityName, 12, UIKit.Coral, new Vector2(0, -110), new Vector2(130, 16)));
+        Plain(Txt(root, d.desc, 9, new Color32(0x6B, 0x52, 0x40, 255), new Vector2(0, -132), new Vector2(124, 28)));
 
         var btn = New("Button", root, new Vector2(104, 28), new Vector2(.5f, 0f), new Vector2(0, 20));
         var img = btn.gameObject.AddComponent<Image>();
         img.sprite = UIKit.Round();
         img.type = Image.Type.Sliced;
+        UIKit.Toy(img, 2f);
         var b = btn.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         int idx = i;
@@ -96,7 +95,7 @@ public class AddBallToStore : MonoBehaviour
             bool owned = m.ballBought.Contains(c.index);
             bool used = owned && CurrentBall.numberOfList == c.index;
             c.button.text = used ? "USED" : owned ? "SET" : $"BUY  {d.price}";
-            c.buttonImg.color = used ? new Color32(0x6B, 0x66, 0xA8, 255) : owned ? UIKit.Green : m.coin >= d.price ? UIKit.Amber : new Color32(0x8A, 0x66, 0x5A, 255);
+            c.buttonImg.color = used ? new Color32(0xB8, 0xA5, 0x8A, 255) : owned ? UIKit.Green : m.coin >= d.price ? UIKit.Amber : new Color32(0x8A, 0x66, 0x5A, 255);
         }
     }
 
@@ -119,6 +118,8 @@ public class AddBallToStore : MonoBehaviour
         rt.anchoredPosition = pos ?? Vector2.zero;
         return rt;
     }
+
+    static Text Plain(Text t) { t.GetComponent<Outline>().enabled = false; return t; }
 
     static Text Txt(Transform parent, string text, int size, Color color, Vector2 pos, Vector2 box)
     {

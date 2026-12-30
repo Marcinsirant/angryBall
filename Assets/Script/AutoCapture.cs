@@ -46,6 +46,16 @@ public class AutoCapture : MonoBehaviour
         }
         yield return Wait(2f);
         Shot("01b-store");
+        foreach (var label in new[] { "HOW", "STATS" })
+        {
+            ClickLabel("BACK");
+            yield return Wait(.6f);
+            ClickLabel(label);
+            yield return Wait(1.2f);
+            Shot("01c-" + label.ToLower());
+        }
+        ClickLabel("BACK");
+        yield return Wait(.6f);
         var menu = FindFirstObjectByType<MenuPanelController>(FindObjectsInactive.Include);
         if (menu) menu.StartGame();
         BotActive = true;
@@ -68,6 +78,14 @@ public class AutoCapture : MonoBehaviour
     }
 
 
+    static void ClickLabel(string label)
+    {
+        foreach (var b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Exclude))
+        {
+            var t = b.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            if (t && t.text.ToUpper().Contains(label)) { b.onClick.Invoke(); return; }
+        }
+    }
     IEnumerator Wait(float seconds)
     {
         float t = 0;

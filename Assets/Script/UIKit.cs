@@ -7,13 +7,14 @@ using UnityEngine.UI;
 // All art is generated in code; the only imported asset is the Lilita One font (SIL OFL).
 public static class UIKit
 {
-    public static readonly Color Ink = new Color32(0x1E, 0x1B, 0x4B, 255);
+    public static readonly Color Ink = new Color32(0x3B, 0x2A, 0x1E, 255);
     public static readonly Color Gold = new Color32(0xFF, 0xC8, 0x3D, 255);
-    public static readonly Color Green = new Color32(0x2F, 0xCB, 0x6E, 255);
+    public static readonly Color Green = new Color32(0x6C, 0xC2, 0x4A, 255);
     public static readonly Color Coral = new Color32(0xF2, 0x5C, 0x54, 255);
-    public static readonly Color Blue = new Color32(0x3A, 0x86, 0xFF, 255);
-    public static readonly Color Violet = new Color32(0x8E, 0x5C, 0xF7, 255);
-    public static readonly Color Teal = new Color32(0x14, 0xB8, 0xA6, 255);
+    public static readonly Color Blue = new Color32(0x4F, 0xA8, 0xD8, 255);
+    public static readonly Color Violet = new Color32(0xB0, 0x78, 0xD0, 255);
+    public static readonly Color Teal = new Color32(0x3F, 0xB8, 0xA0, 255);
+    public static readonly Color Cream = new Color32(0xFF, 0xF9, 0xEC, 255);
     public static readonly Color Amber = new Color32(0xFF, 0x9F, 0x1C, 255);
 
     static Sprite round, circle, ball, gradient;
@@ -87,13 +88,13 @@ public static class UIKit
                     var e = new Vector2(ex * n, .5f * n);
                     float ed = Vector2.Distance(new Vector2(p.x, p.y * 1.15f), new Vector2(e.x, e.y * 1.15f));
                     if (ed < n * .075f) c = Color.white;
-                    if (Vector2.Distance(p, e + new Vector2((ex < .5f ? 1 : -1) * n * .015f, -n * .01f)) < n * .033f) c = new Color32(0x1E, 0x1B, 0x4B, 255);
+                    if (Vector2.Distance(p, e + new Vector2((ex < .5f ? 1 : -1) * n * .015f, -n * .01f)) < n * .033f) c = new Color32(0x3B, 0x2A, 0x1E, 255);
                     float dir = ex < .5f ? 1f : -1f;
                     var q = p - new Vector2(ex * n, .62f * n);
                     float along = q.x * dir, across = q.y - (-along * .55f);
-                    if (Mathf.Abs(along) < n * .1f && Mathf.Abs(across) < n * .022f) c = new Color32(0x1E, 0x1B, 0x4B, 255);
+                    if (Mathf.Abs(along) < n * .1f && Mathf.Abs(across) < n * .022f) c = new Color32(0x3B, 0x2A, 0x1E, 255);
                 }
-                if (Mathf.Abs(p.x - n / 2f) < n * .1f && Mathf.Abs(p.y - .3f * n - Mathf.Abs(p.x - n / 2f) * .6f) < n * .018f) c = new Color32(0x1E, 0x1B, 0x4B, 255);
+                if (Mathf.Abs(p.x - n / 2f) < n * .1f && Mathf.Abs(p.y - .3f * n - Mathf.Abs(p.x - n / 2f) * .6f) < n * .018f) c = new Color32(0x3B, 0x2A, 0x1E, 255);
                 c.a = a;
                 t.SetPixel(x, y, c);
             }
@@ -104,7 +105,7 @@ public static class UIKit
     static Sprite MenuGradient()
     {
         if (gradient) return gradient;
-        Color top = new Color32(0x2B, 0x3A, 0xA8, 255), bottom = new Color32(0xA0, 0x57, 0xE0, 255);
+        Color top = new Color32(0xFF, 0xE7, 0xB8, 255), bottom = new Color32(0xCF, 0xE8, 0xB0, 255);
         const int h = 128;
         var t = new Texture2D(2, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         for (int y = 0; y < h; y++)
@@ -127,6 +128,13 @@ public static class UIKit
     {
         Release(round); Release(circle); Release(ball); Release(flat); Release(gradient);
         round = circle = ball = flat = gradient = null;
+    }
+
+    // Thick dark outline: the toy-box look.
+    public static void Toy(Graphic g, float d = 2.5f)
+    {
+        var o = g.GetComponent<Outline>() ?? g.gameObject.AddComponent<Outline>();
+        o.effectColor = Ink; o.effectDistance = new Vector2(d, -d);
     }
 
     public static void Round(Image img, Color c)
@@ -153,6 +161,7 @@ public static class UIKit
     }
 
     static Button startButton;
+    internal static Button StartButton => startButton;
     static bool visible;
     static float nextCheck;
     internal static void InvalidateMenu() => nextCheck = 0f;
@@ -173,7 +182,7 @@ public static class UIKit
             if (mpc.background)
             {
                 var bg = mpc.background.GetComponent<Image>();
-                if (bg && bg.sprite != null && bg.sprite.name != "UIKitGradient")
+                if (bg && (bg.sprite == null || bg.sprite.name != "UIKitGradient"))
                 {
                     bg.sprite = MenuGradient();
                     bg.sprite.name = "UIKitGradient";
@@ -181,7 +190,6 @@ public static class UIKit
                     for (int i = bg.transform.childCount - 1; i >= 0; i--)
                         if (bg.transform.GetChild(i).GetComponent<Button>() == null && bg.transform.GetChild(i).name.StartsWith("Stripe"))
                             Object.Destroy(bg.transform.GetChild(i).gameObject);
-                    AddLogo(bg.transform);
                 }
             }
             foreach (var p in mpc.pages) if (p && p.GetComponent<PopIn>() == null) p.AddComponent<PopIn>();
@@ -202,6 +210,7 @@ public static class UIKit
             if (img == null || tmp == null) continue;
             if (b.transform.childCount > 4) continue;
             Round(img, ForLabel(tmp.text));
+            Toy(img);
             tmp.color = Color.white;
         }
 
@@ -209,7 +218,7 @@ public static class UIKit
         {
             string path = img.name;
             for (var t = img.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
-            if (path.Contains("Joystick")) img.color = new Color(1f, 1f, 1f, .45f);
+            if (path.Contains("Joystick") && !img.GetComponentInParent<TouchStick>()) img.color = new Color(1f, 1f, 1f, .45f);
         }
     }
 
@@ -277,6 +286,7 @@ public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
         baseScale = transform.localScale;
         graphic = GetComponent<Button>().targetGraphic;
     }
+    public void Rebase(float s) { baseScale = Vector3.one * s; transform.localScale = baseScale; }
     void OnEnable() => Canvas.willRenderCanvases += SizeHitArea;
     void OnDisable()
     {
@@ -288,10 +298,12 @@ public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
     void SizeHitArea()
     {
         Canvas.willRenderCanvases -= SizeHitArea;
-        if (!graphic || !graphic.canvas) return;
-        var rt = graphic.rectTransform;
+        if (!graphic) return;
+        var canvas = graphic.canvas;
+        var rt = graphic.transform as RectTransform;
+        if (!canvas || !rt) return;
         var scale = rt.lossyScale;
-        float pixels = 48f * (Screen.dpi > 0f ? Screen.dpi / 160f : graphic.canvas.scaleFactor);
+        float pixels = 48f * (Screen.dpi > 0f ? Screen.dpi / 160f : canvas.scaleFactor);
         float x = Mathf.Min(0f, (rt.rect.width - pixels / Mathf.Max(.001f, Mathf.Abs(scale.x))) * .5f);
         float y = Mathf.Min(0f, (rt.rect.height - pixels / Mathf.Max(.001f, Mathf.Abs(scale.y))) * .5f);
         graphic.raycastPadding = new Vector4(x, y, x, y);
