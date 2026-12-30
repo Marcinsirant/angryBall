@@ -12,7 +12,8 @@ namespace AngryBall.Editor
     {
         const string StyleDir = "Assets/Materials/Style";
         static readonly Color Cream = H("FFF3E2"), Indigo = H("3A3F6B"), Coral = H("FF6B6B"), Leaf = H("4CD7A0"), Sun = H("FFD34D");
-        static readonly Color[] Slabs = { H("7ED8B8"), H("B7A6F2"), H("FFB88A"), H("8EC9FF"), H("FFE08A"), H("FF9FB5"), H("5FD0D0") };
+        static readonly Color[] Slabs = { H("8EE36B"), H("6FDB8C"), H("A4E85F"), H("7BE0A0"), H("94E67A"), H("66D98E"), H("B0EC6A") };
+        static readonly Color[] Walls = { H("FFC2DD"), H("D8C8FF"), H("FFE9A8"), H("B9EFE0"), H("FFCFB0"), H("BFDFFF"), H("F5C6F0") };
 
         static Color H(string hex) { ColorUtility.TryParseHtmlString("#" + hex, out var c); return c; }
 
@@ -83,7 +84,7 @@ namespace AngryBall.Editor
             }
         }
 
-        static Material Role(string matName, bool isRoot, Color slab)
+        static Material Role(string matName, bool isRoot, Color slab, Color wall)
         {
             if (isRoot)
                 return Lit("Slab_" + ColorUtility.ToHtmlStringRGB(slab), slab, 0.25f);
@@ -93,7 +94,7 @@ namespace AngryBall.Editor
                 case "Dark_Stone": case "FrontColor": return Lit("Indigo", Indigo, 0.3f);
                 case "Green_Roof": case "darken leafs": return Lit("Leaf", Leaf, 0.2f);
                 case "Red_Roof": case "Red_Cotton": return Lit("Coral", Coral, 0.3f);
-                default: return Lit("Cream", Cream, 0.3f);
+                default: return Lit("Wall_" + ColorUtility.ToHtmlStringRGB(wall), wall, 0.45f);
             }
         }
 
@@ -104,12 +105,12 @@ namespace AngryBall.Editor
             {
                 string p = path.Replace('\\', '/');
                 var root = PrefabUtility.LoadPrefabContents(p);
-                Color slab = Slabs[i++ % Slabs.Length];
+                Color slab = Slabs[i % Slabs.Length], wall = Walls[i++ % Walls.Length];
                 foreach (var r in root.GetComponentsInChildren<Renderer>(true))
                 {
                     var mats = r.sharedMaterials;
                     for (int k = 0; k < mats.Length; k++)
-                        mats[k] = Role(mats[k] ? mats[k].name : "", r.transform == root.transform, slab);
+                        mats[k] = Role(mats[k] ? mats[k].name : "", r.transform == root.transform, slab, wall);
                     r.sharedMaterials = mats;
                     r.receiveShadows = true;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -166,6 +167,13 @@ namespace AngryBall.Editor
             var imp = (TextureImporter)AssetImporter.GetAtPath(tex);
             imp.alphaIsTransparency = true; imp.mipmapEnabled = false;
             imp.SaveAndReimport();
+            string fp = "Assets/Resources/FX/FairyLit.mat";
+            var fl = AssetDatabase.LoadAssetAtPath<Material>(fp);
+            if (fl == null) { fl = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(fl, fp); }
+            fl.EnableKeyword("_EMISSION");
+            fl.SetColor("_EmissionColor", Color.black);
+            fl.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(fl);
             string mp = "Assets/Resources/FX/Particle.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(mp);
             if (m == null) { m = new Material(Shader.Find("Sprites/Default")); AssetDatabase.CreateAsset(m, mp); }
@@ -179,20 +187,20 @@ namespace AngryBall.Editor
 
             var sky = AssetDatabase.LoadAssetAtPath<Material>($"{StyleDir}/Sky.mat");
             if (sky == null) { sky = new Material(Shader.Find("Skybox/Procedural")); AssetDatabase.CreateAsset(sky, $"{StyleDir}/Sky.mat"); }
-            sky.SetColor("_SkyTint", H("3F8CFF"));
-            sky.SetColor("_GroundColor", H("5A55D6"));
+            sky.SetColor("_SkyTint", H("6FB8FF"));
+            sky.SetColor("_GroundColor", H("D9A8FF"));
             sky.SetFloat("_AtmosphereThickness", 0.55f);
             sky.SetFloat("_Exposure", 1.0f);
             sky.SetFloat("_SunSize", 0.06f);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = H("5E8FD0");
-            RenderSettings.ambientEquatorColor = H("7A73A0");
-            RenderSettings.ambientGroundColor = H("4A3F66");
+            RenderSettings.ambientSkyColor = H("8FB8F0");
+            RenderSettings.ambientEquatorColor = H("B0A4D8");
+            RenderSettings.ambientGroundColor = H("9A82B8");
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = H("6A6FE0");
+            RenderSettings.fogColor = H("B9A8F5");
             RenderSettings.fogStartDistance = 60f;
             RenderSettings.fogEndDistance = 200f;
 
@@ -212,7 +220,7 @@ namespace AngryBall.Editor
             cam.clearFlags = CameraClearFlags.Skybox;
             cam.farClipPlane = 400f;
             var cd = cam.GetUniversalAdditionalCameraData();
-            cd.renderPostProcessing = true;
+            cd.renderPostProcessing = false; // UberPost gets stripped in player builds, which renders black
             cd.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
 
             // The legacy UI camera clears depth only; in URP it must be an overlay camera stacked on the main one.

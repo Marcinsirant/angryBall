@@ -36,11 +36,22 @@ public class AutoCapture : MonoBehaviour
     {
         yield return Wait(3f);
         Shot("01-menu");
+        yield return Wait(1f);
+        foreach (var b in FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Exclude))
+        {
+            var t = b.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            var u = b.GetComponentInChildren<UnityEngine.UI.Text>();
+            string s = (t ? t.text : u ? u.text : "").ToUpper();
+            if (s.Contains("STORE") || s.Contains("SHOP")) { b.onClick.Invoke(); break; }
+        }
+        yield return Wait(2f);
+        Shot("01b-store");
         var menu = FindFirstObjectByType<MenuPanelController>(FindObjectsInactive.Include);
         if (menu) menu.StartGame();
         BotActive = true;
         yield return Wait(1.5f);
         Shot("02-gameplay");
+        BallAbility.Request = true;
         yield return Wait(12f);
         Shot("03-gameplay-later");
         yield return Wait(8f);

@@ -199,6 +199,7 @@ public class GameUI : MonoBehaviour
         banner = Label("Banner", safe, "", 34, TextAnchor.MiddleCenter, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, 100), new Vector2(600, 50));
         banner.color = UIKit.Gold;
 
+        AbilityHud.Create(safe);
         BuildResult(transform);
         BuildPanel(transform);
         ApplyTextScale();

@@ -38,6 +38,9 @@ The same builds are in the editor under `Tools > AngryBall`. `BuildAab` signs wi
 * Settings panel: music and sound-effect volume sliders, haptics, screen shake and large-text toggles, all saved locally.
 * Stars (1/2/3 at levels 5/15/30) shown live in the HUD, with a run summary and best level saved on the device.
 * Responsive overlay UI scaled to any aspect ratio.
+* **Six collectible balls** in a code-built shop (Sunny, Berry, Feather, Comet, Boulder, Rocket), each with its own physics (bounce, weight, drag) and a special ability: Jump, Double Jump, Glide, Dash, Slam, Super Jump. Use the round ability button at the bottom centre (or Space) in game; it has a cooldown ring.
+* **Fairy-tale platforms:** green grass slabs on floating earth islands with crystals and clouds, plus board elements that act on the ball: pink mushroom bumpers (bounce it away), spring pads (launch it up) and cyan boost pads (speed it forward).
+* Post-processing is disabled in player builds (the stripped UberPost shader renders black in batch-built players); lighting, fog and sky provide the look.
 * Saves are JSON (`player.json`); old saves are migrated.
 * Dev tool: `AngryBall.exe -capture <dir> [-capturefps n]` plays a scripted session and saves screenshots.
 
@@ -59,4 +62,4 @@ Short clip: [docs/media/gameplay.mp4](docs/media/gameplay.mp4) (`gameplay.gif` a
 Third-party assets bundled in `Assets` (Ball Pack, Joystick Pack, Kenney UI audio, Medieval Town, Soccer Ball, Eight-ball Rack, Customizable Skybox, game-icons, SigmarOne font and others) keep their original authors' licences; Kenney assets are CC0. Verify each licence before commercial release. In-game particles, stars and UI shapes are generated in code.
 ## Visual overhaul
 
-Universal Render Pipeline (Mobile/PC assets), bright procedural sky, fog, soft shadows, bloom/vignette/tonemapping post-processing, Kenney Nature Kit props (CC0) on the platforms, Lilita One UI font, rounded gradient UI kit, animated level-complete screen with stars. Before: `docs/media/before-*`. All asset licences are listed in [CREDITS.md](CREDITS.md).
+Universal Render Pipeline (Mobile/PC assets), bright procedural sky, fog, soft shadows, Kenney Nature Kit props (CC0) on the platforms, Lilita One UI font, rounded gradient UI kit, animated level-complete screen with stars. Before: `docs/media/before-*`. All asset licences are listed in [CREDITS.md](CREDITS.md).

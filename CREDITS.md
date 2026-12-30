@@ -9,6 +9,7 @@ All of these are generated in code or authored in the Unity project by this repo
 | Rounded button/panel sprites, circle, star, logo ball, gradients (generated textures) | `Assets/Script/UIKit.cs`, `Assets/Script/GameUI.cs` |
 | Palette materials (slab, walls, arrow, ball), procedural sky, post-processing profile | `Assets/Materials/Style/`, `Assets/Editor/VisualOverhaul.cs` |
 | Particle texture and material, trail, impact bursts | `Assets/Resources/FX/`, `Assets/Script/GameUI.cs` (`Juice`) |
+| Six ball types (sphere, eyes, accent band, shop icons), floating-island undersides, clouds, mushroom bumpers, spring and boost pads | `Assets/Script/BallCatalog.cs`, `Assets/Script/Fairy.cs` |
 | URP render pipeline assets (Mobile and PC) | `Assets/Settings/` (derived from the Unity URP template, Unity Companion License) |
 
 ## Third-party assets that are free for commercial use

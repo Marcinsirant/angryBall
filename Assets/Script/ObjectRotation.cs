@@ -29,6 +29,7 @@ public class ObjectRotation : MonoBehaviour
 
     private void Start()
     {
+        if (!GetComponent<PlatformFairy>()) gameObject.AddComponent<PlatformFairy>();
         respawnColider = GameObject.Find("Respawn");
         platformLevel = Manager.manager.getLevel();
         rotationActive = false;
